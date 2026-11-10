@@ -1,0 +1,28 @@
+{
+  "objects": [
+    {
+      "id": "dinossauro",
+      "displayName": "Dinossauro",
+      "words": ["dinossauro", "dino", "tiranossauro", "tiranossauro rex", "t-rex", "rex"],
+      "height": 1.8,
+      "mass": 300,
+      "anchored": false
+    },
+    {
+      "id": "arvore",
+      "displayName": "Árvore",
+      "words": ["árvore", "macieira", "pé de maçã"],
+      "height": 3.2,
+      "mass": 500,
+      "anchored": true
+    },
+    {
+      "id": "gota_dagua",
+      "displayName": "Gota d'água",
+      "words": ["gota", "gota d'água", "gota de água", "água", "pingo", "pingo d'água"],
+      "height": 0.6,
+      "mass": 1,
+      "anchored": false
+    }
+  ]
+}

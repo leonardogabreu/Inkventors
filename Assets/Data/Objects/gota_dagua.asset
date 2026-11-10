@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ffc50fa43d95fe19e19fef408d5d0d, type: 3}
+  m_Name: gota_dagua
+  m_EditorClassIdentifier: Inkventors.Runtime::Inkventors.Words.ObjectDefinition
+  id: gota_dagua
+  displayName: "Gota d'\xE1gua"
+  words:
+  - gota
+  - "gota d'\xE1gua"
+  - "gota de \xE1gua"
+  - "\xE1gua"
+  - pingo
+  - "pingo d'\xE1gua"
+  height: 0.6
+  mass: 1
+  anchored: 0
+  prefab: {fileID: 8294609752401699488, guid: b8667ac2d4a2e7f6bbf67bcc15405896, type: 3}

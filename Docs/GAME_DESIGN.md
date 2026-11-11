@@ -12,7 +12,15 @@ aceita mais de uma solução.
 | W/↑ (perto de escada) | subir |
 | E | pegar / soltar / entregar ao NPC / subir e descer de montarias |
 | Enter | escrever uma palavra |
+| Mouse | o objeto criado segue o cursor; clique para colocar, Esc ou botão direito desfaz |
+| Arrastar (botão esquerdo) | mover um objeto já criado; soltar num lugar proibido devolve ele ao lugar de antes |
 | Delete | apagar objetos criados |
+
+Enquanto está sendo posicionado, o objeto fica parado (sem física nem comportamento). Se ele
+ficaria dentro do chão, de uma parede, do jogador ou de outro objeto, fica meio transparente e
+avermelhado, com um X vermelho por cima, e não pode ser colocado ali. Objetos fixos (escada,
+árvore, fogueira) encostam sozinhos na superfície embaixo do cursor; a ponte fica onde for solta
+e pode se apoiar nas duas bordas de um vão.
 
 ## Mecânicas (propriedades dos objetos)
 Cada objeto do catálogo (`ArtSource/ObjectCatalog.json`) recebe propriedades. O comportamento vem

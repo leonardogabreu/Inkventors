@@ -26,8 +26,14 @@ namespace Inkventors.Gameplay
         public event Action<ObjectDefinition, GameObject> Spawned;
 
         readonly List<GameObject> spawned = new List<GameObject>();
+        ObjectPlacer placer;
 
         public IReadOnlyList<GameObject> SpawnedObjects => spawned;
+
+        void Awake()
+        {
+            if (!TryGetComponent(out placer)) placer = gameObject.AddComponent<ObjectPlacer>();
+        }
 
         public void ClearAll()
         {
@@ -43,7 +49,9 @@ namespace Inkventors.Gameplay
                 definition = null;
                 return false;
             }
-            Spawn(definition, SpawnPosition(definition));
+            var go = Spawn(definition, SpawnPosition(definition));
+            // With a mouse, the player decides where it goes; without one it just drops.
+            if (UnityEngine.InputSystem.Mouse.current != null) placer.Begin(go, true);
             return true;
         }
 
@@ -88,7 +96,8 @@ namespace Inkventors.Gameplay
         const float SurfaceProbeHeight = 12f;
         readonly RaycastHit[] hits = new RaycastHit[16];
 
-        bool TryFindSurface(float x, float fromY, out float top)
+        /// <summary>Top of the first solid thing below (x, fromY), ignoring the player.</summary>
+        public bool TryFindSurface(float x, float fromY, out float top)
         {
             int count = Physics.RaycastNonAlloc(new Vector3(x, fromY, 0), Vector3.down, hits, fromY + 100f, ~0, QueryTriggerInteraction.Ignore);
             top = float.MinValue;

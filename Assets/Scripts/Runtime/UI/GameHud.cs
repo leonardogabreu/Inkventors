@@ -6,8 +6,8 @@ using UnityEngine.UIElements;
 namespace Inkventors.UI
 {
     /// <summary>
-    /// Level title and objective, gameplay messages, the E prompt, NPC speech bubbles and the
-    /// level-complete panel. Built in code on its own UIDocument.
+    /// Level title and objective, gameplay messages, the E prompt, NPC speech bubbles, the red X
+    /// over an object that can't be placed and the level-complete panel. Built in code on its own UIDocument.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class GameHud : MonoBehaviour
@@ -17,7 +17,7 @@ namespace Inkventors.UI
 
         VisualElement root;
         Label title, objective, prompt;
-        VisualElement messages, bubbles, completePanel;
+        VisualElement messages, bubbles, completePanel, blockedMark;
         Label completeText;
         readonly List<(Label label, float until)> activeMessages = new();
         readonly Dictionary<QuestGiver, Label> bubbleLabels = new();
@@ -51,6 +51,8 @@ namespace Inkventors.UI
         {
             bubbles = Layer();
             root.Add(bubbles);
+            blockedMark = Cross(new Color(0.9f, 0.1f, 0.1f));
+            root.Add(blockedMark);
 
             var top = new VisualElement();
             top.style.position = Position.Absolute;
@@ -124,10 +126,14 @@ namespace Inkventors.UI
                     activeMessages.RemoveAt(i);
                 }
 
-            string promptText = hands != null && !LevelManager.LevelComplete ? hands.Prompt : null;
+            var placer = ObjectPlacer.Instance;
+            string promptText = LevelManager.LevelComplete ? null
+                : placer != null && placer.PlacingNew ? "Clique: colocar   ·   Esc: desfazer"
+                : hands != null ? hands.Prompt : null;
             prompt.text = promptText ?? string.Empty;
             prompt.style.display = string.IsNullOrEmpty(promptText) ? DisplayStyle.None : DisplayStyle.Flex;
             UpdateBubbles();
+            UpdateBlockedMark(placer);
 
             bool complete = LevelManager.LevelComplete;
             completePanel.style.display = complete ? DisplayStyle.Flex : DisplayStyle.None;
@@ -185,6 +191,47 @@ namespace Inkventors.UI
                 label.style.left = p.x - 160;
                 label.style.top = p.y - 70;
             }
+        }
+
+        /// <summary>Red X centered on a held object that doesn't fit where it is.</summary>
+        void UpdateBlockedMark(ObjectPlacer placer)
+        {
+            var camera = Camera.main;
+            bool show = placer != null && placer.Placing && placer.Blocked && camera != null && root.panel != null;
+            blockedMark.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!show) return;
+
+            var b = placer.HeldBounds;
+            var min = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, new Vector3(b.min.x, b.min.y, b.center.z), camera);
+            var max = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, new Vector3(b.max.x, b.max.y, b.center.z), camera);
+            var center = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, b.center, camera);
+            float size = Mathf.Clamp(Mathf.Min(Mathf.Abs(max.x - min.x), Mathf.Abs(max.y - min.y)) * 0.8f, 40f, 150f);
+            blockedMark.style.width = size;
+            blockedMark.style.height = size;
+            blockedMark.style.left = center.x - size * 0.5f;
+            blockedMark.style.top = center.y - size * 0.5f;
+        }
+
+        static VisualElement Cross(Color color)
+        {
+            var cross = new VisualElement();
+            cross.style.position = Position.Absolute;
+            cross.pickingMode = PickingMode.Ignore;
+            foreach (float angle in new[] { 45f, -45f })
+            {
+                // A bar as long as the diagonal, turned around the cross's center.
+                var bar = new VisualElement();
+                bar.pickingMode = PickingMode.Ignore;
+                bar.style.position = Position.Absolute;
+                bar.style.left = Length.Percent(-20); bar.style.width = Length.Percent(140);
+                bar.style.top = Length.Percent(42); bar.style.height = Length.Percent(16);
+                bar.style.backgroundColor = color;
+                Round(bar, 6);
+                Border(bar, new Color(0.35f, 0f, 0f), 2);
+                bar.style.rotate = new Rotate(angle);
+                cross.Add(bar);
+            }
+            return cross;
         }
 
         static VisualElement Layer()

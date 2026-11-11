@@ -8,6 +8,9 @@ Shader "Inkventors/FlatLit"
         [MainTexture] _BaseMap("Base Map", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
         _AmbientBoost("Ambient Boost", Range(0, 2)) = 1
+        [HideInInspector] _SrcBlend("Src Blend", Float) = 1
+        [HideInInspector] _DstBlend("Dst Blend", Float) = 0
+        [HideInInspector] _ZTest("ZTest", Float) = 4
     }
 
     SubShader
@@ -18,6 +21,8 @@ Shader "Inkventors/FlatLit"
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
+            Blend [_SrcBlend] [_DstBlend]
+            ZTest [_ZTest]
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -85,7 +90,7 @@ Shader "Inkventors/FlatLit"
 
                 half3 color = albedo.rgb * (ambient + mainLight.color * diffuse);
                 color = MixFog(color, input.fogFactor);
-                return half4(color, 1);
+                return half4(color, albedo.a);
             }
             ENDHLSL
         }

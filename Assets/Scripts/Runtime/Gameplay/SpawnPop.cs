@@ -11,6 +11,9 @@ namespace Inkventors.Gameplay
         Vector3 targetScale;
         float time;
 
+        /// <summary>The size it is growing to.</summary>
+        public Vector3 TargetScale => targetScale;
+
         void Awake()
         {
             targetScale = transform.localScale;

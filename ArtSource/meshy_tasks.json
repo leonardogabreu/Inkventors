@@ -112,5 +112,53 @@
   "muro_rachado": {
     "image": "01a1c755-2aff-7713-ae96-219c49453a3a",
     "model": "01a1c75e-57f1-75a4-aea3-5696ca8b4e79"
+  },
+  "gato": {
+    "image": "01a1cc86-5a76-71a4-9c8c-37f69d60dc61",
+    "model": "01a1cc99-c5b5-7023-8727-b58b00af54d9"
+  },
+  "rato": {
+    "image": "01a1cc86-6340-7220-89bf-baf3776f90de",
+    "model": "01a1cc99-ca60-7221-9c02-1de2c6f9d832"
+  },
+  "macaco": {
+    "image": "01a1cc86-7010-74ea-bbaf-4bcf127a6989",
+    "model": "01a1cc99-ce3a-7624-abda-8296e5af0ba6"
+  },
+  "urso": {
+    "image": "01a1cc86-7953-71e7-b403-7a95e1833e0d",
+    "model": "01a1cc99-d25e-7210-8c39-cdee06b93244"
+  },
+  "peixe": {
+    "image": "01a1cc86-859b-7237-b048-f55af06af53f",
+    "model": "01a1cc99-d5fb-7708-812b-4bd43f44f3d4"
+  },
+  "banana": {
+    "image": "01a1cc86-9523-76ab-adc9-8553a2a4fe7b",
+    "model": "01a1cc99-da62-75b2-91b0-4ca8840cdc3e"
+  },
+  "sorvete": {
+    "image": "01a1cc86-9f34-75b9-a0af-febbbfc9a04a",
+    "model": "01a1cc99-dffb-7385-bccf-5f7b2e704d7d"
+  },
+  "balde": {
+    "image": "01a1cc86-a59e-75d4-8e4b-a002b330814a",
+    "model": "01a1cc99-e355-7212-ac70-3b9b31f017c7"
+  },
+  "tocha": {
+    "image": "01a1cc86-ae68-771b-bf33-b492912af727",
+    "model": "01a1cc99-e694-7214-a0a6-1c18a94f2c05"
+  },
+  "barril": {
+    "image": "01a1cc86-b594-76a3-b07f-a19f838ab9b5",
+    "model": "01a1cc99-ea5f-7037-9149-ad6ce57db9c5"
+  },
+  "mesa": {
+    "image": "01a1cc86-c0d3-7586-a02a-1a8f7683f931",
+    "model": "01a1cc9b-11a4-7410-8e00-2b56b290cade"
+  },
+  "cadeira": {
+    "image": "01a1cc86-cb3f-7797-855c-8ac83243deac",
+    "model": "01a1cc9b-14e8-76f6-a09e-88985a138ea9"
   }
 }

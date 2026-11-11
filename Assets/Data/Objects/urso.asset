@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ffc50fa43d95fe19e19fef408d5d0d, type: 3}
+  m_Name: urso
+  m_EditorClassIdentifier: Inkventors.Runtime::Inkventors.Words.ObjectDefinition
+  id: urso
+  displayName: Urso
+  words:
+  - urso
+  - ursa
+  - ursinho
+  - urso pardo
+  spawnable: 1
+  height: 1.6
+  length: 0
+  mass: 250
+  anchored: 0
+  yaw: 155
+  tags:
+  - animal
+  food: 
+  eats: doce
+  prefab: {fileID: 1617478227996467681, guid: 4d6d934860d46c117a1a24a1e39028bb, type: 3}

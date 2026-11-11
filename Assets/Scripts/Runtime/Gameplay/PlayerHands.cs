@@ -116,6 +116,8 @@ namespace Inkventors.Gameplay
             item.IsCarried = true;
             heldColliders = item.GetComponentsInChildren<Collider>();
             foreach (var c in heldColliders) c.enabled = false;
+            // Things that fell over (a torch, an ice cream) are held standing up again.
+            if (item.definition != null) item.transform.rotation = Quaternion.Euler(0, item.definition.yaw, 0);
             var bounds = new Bounds(item.transform.position, Vector3.zero);
             bool any = false;
             foreach (var r in item.GetComponentsInChildren<Renderer>())

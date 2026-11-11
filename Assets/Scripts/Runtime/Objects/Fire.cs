@@ -5,7 +5,8 @@ namespace Inkventors.Objects
 {
     /// <summary>
     /// A campfire: flickers, pushes the player back, sets flammable things alight and goes out
-    /// when something tagged "apaga_fogo" reaches it.
+    /// when something tagged "apaga_fogo" reaches it. A carryable fire (a torch) burns from its
+    /// tip, with a smaller reach, and never hurts the player holding it.
     /// </summary>
     public class Fire : MonoBehaviour
     {
@@ -17,24 +18,40 @@ namespace Inkventors.Objects
         Vector3 baseScale;
         float nextCheck;
         float nextMessage;
+        bool handheld;
+        Vector3 flameLocal;
+
+        void Start()
+        {
+            handheld = GetComponent<Carryable>() != null;
+            if (!handheld) return;
+            radius = 0.6f;
+            if (TryGetComponent<ObjectTraits>(out var traits))
+            {
+                var b = traits.LocalRendererBounds();
+                flameLocal = new Vector3(b.center.x, b.max.y - b.size.y * 0.1f, b.center.z);
+            }
+        }
 
         void Update()
         {
             if (!Burning) return;
-            if (GetComponent<SpawnPop>() == null)
+            if (!handheld && GetComponent<SpawnPop>() == null)
             {
                 if (baseScale == Vector3.zero) baseScale = transform.localScale;
                 float flicker = 1f + 0.035f * Mathf.Sin(Time.time * 13f) + 0.02f * Mathf.Sin(Time.time * 29f);
                 transform.localScale = new Vector3(baseScale.x, baseScale.y * flicker, baseScale.z);
             }
-            if (Random.value < 0.05f) Effects.Burst(Center + Vector3.up * 0.3f, new Color(1f, 0.6f, 0.15f), 1, 1f, 0.1f, -3f);
+            if (Random.value < 0.05f) Effects.Burst(Center + Vector3.up * (handheld ? 0.1f : 0.3f), new Color(1f, 0.6f, 0.15f), 1, 1f, 0.1f, -3f);
 
             if (Time.time < nextCheck) return;
             nextCheck = Time.time + 0.15f;
             Check();
         }
 
-        Vector3 Center => transform.position + Vector3.up * 0.4f * (baseScale == Vector3.zero ? 1f : baseScale.y);
+        Vector3 Center => handheld
+            ? transform.TransformPoint(flameLocal)
+            : transform.position + Vector3.up * 0.4f * (baseScale == Vector3.zero ? 1f : baseScale.y);
 
         void Check()
         {
@@ -53,6 +70,7 @@ namespace Inkventors.Objects
                 if (distance > r) continue;
 
                 var player = hit.GetComponentInParent<PlayerController>();
+                if (player != null && handheld) continue;
                 if (player != null)
                 {
                     var away = player.transform.position - transform.position;

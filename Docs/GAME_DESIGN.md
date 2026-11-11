@@ -20,19 +20,19 @@ delas, não do objeto em si, então uma propriedade nova vale para todos os obje
 
 | Propriedade | Efeito | Exemplos |
 |---|---|---|
-| `carregavel` | o jogador pega com E, carrega nas mãos e solta/entrega | maçã, chave, pedra, extintor |
-| `comida` (+ tipo: fruta, carne, doce, queijo) | NPCs com fome aceitam; animais vão até ela | maçã, carne, bolo, queijo |
+| `carregavel` | o jogador pega com E, carrega nas mãos e solta/entrega | maçã, chave, pedra, extintor, balde, tocha, mesa |
+| `comida` (+ tipo: fruta, carne, doce, queijo, peixe) | NPCs com fome aceitam; animais vão até ela | maçã, banana, carne, bolo, sorvete, queijo, peixe |
 | `escalavel` | escada vista de lado; o jogador encosta nela, fica de frente e sobe com W/S | escada |
 | `elastico` | lança quem pula em cima | trampolim, cogumelo |
-| `pesado` | aciona placas de pressão, cai rápido | pedra, bigorna, caixa |
+| `pesado` | aciona placas de pressão, cai rápido | pedra, bigorna, caixa, barril, mesa |
 | `ponte` | aparece deitada, ligando as duas bordas de um vão | ponte |
-| `apaga_fogo` | apaga fogo ao encostar | gota d'água, extintor, gelo |
-| `inflamavel` / `fogo` | fogo queima o que é inflamável | caixa, árvore / fogueira |
+| `apaga_fogo` | apaga fogo ao encostar | gota d'água, extintor, gelo, balde |
+| `inflamavel` / `fogo` | fogo queima o que é inflamável; a tocha é fogo que o jogador carrega até o alvo | caixa, árvore, barril, mesa, cadeira / fogueira, tocha |
 | `chave` | abre portas trancadas | chave |
 | `explosivo` | explode depois de alguns segundos e quebra muros rachados | bomba |
 | `corta` | corta troncos e árvores | machado |
 | `flutua` | montaria: E para entrar no cesto; o jogador pilota com A/D e W/S desde o chão (base para futuras montarias e veículos) | balão |
-| `animal` | anda sozinho e vai até comida do tipo que gosta | cachorro, pássaro, dinossauro |
+| `animal` | anda sozinho e vai até comida do tipo que gosta | cachorro e dinossauro (carne), pássaro e macaco (fruta), gato (peixe), rato (queijo), urso (doce) |
 
 ## Fases iniciais
 | # | Nome | Desafio | Soluções possíveis | Ensina |
@@ -53,6 +53,10 @@ Cada fase termina ao pegar a estrela. Uma tela de fases mostra as concluídas.
 carne, queijo, extintor, gelo, pedra, bigorna, chave, bomba, machado, cachorro, pássaro, fogueira (também "fogo").
 
 **Peças das fases (3):** portão trancado, muro rachado, estrela.
+
+## Segunda leva (onda 2)
+**Objetos novos (12):** gato, rato, macaco, urso, peixe, banana, sorvete, balde, tocha, barril, mesa, cadeira.
+Todos usam propriedades que já existiam, então funcionam no Laboratório sem fases novas.
 
 **Personagens:** protagonista (com esqueleto e animações de parado, andar, correr e pular) e a fazendeira (NPC).
 

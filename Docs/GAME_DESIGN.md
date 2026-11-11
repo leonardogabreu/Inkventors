@@ -20,9 +20,9 @@ delas, não do objeto em si, então uma propriedade nova vale para todos os obje
 
 | Propriedade | Efeito | Exemplos |
 |---|---|---|
-| `carregavel` | o jogador pega com E, carrega e solta/entrega | maçã, chave, pedra, extintor |
+| `carregavel` | o jogador pega com E, carrega nas mãos e solta/entrega | maçã, chave, pedra, extintor |
 | `comida` (+ tipo: fruta, carne, doce, queijo) | NPCs com fome aceitam; animais vão até ela | maçã, carne, bolo, queijo |
-| `escalavel` | o jogador sobe com W | escada |
+| `escalavel` | escada vista de lado; o jogador encosta nela, fica de frente e sobe com W/S | escada |
 | `elastico` | lança quem pula em cima | trampolim, cogumelo |
 | `pesado` | aciona placas de pressão, cai rápido | pedra, bigorna, caixa |
 | `ponte` | aparece deitada, ligando as duas bordas de um vão | ponte |
@@ -31,7 +31,7 @@ delas, não do objeto em si, então uma propriedade nova vale para todos os obje
 | `chave` | abre portas trancadas | chave |
 | `explosivo` | explode depois de alguns segundos e quebra muros rachados | bomba |
 | `corta` | corta troncos e árvores | machado |
-| `flutua` | montaria: E para entrar no cesto; sobe sozinho e depois o jogador guia com A/D e W/S (base para futuras montarias e veículos) | balão |
+| `flutua` | montaria: E para entrar no cesto; o jogador pilota com A/D e W/S desde o chão (base para futuras montarias e veículos) | balão |
 | `animal` | anda sozinho e vai até comida do tipo que gosta | cachorro, pássaro, dinossauro |
 
 ## Fases iniciais

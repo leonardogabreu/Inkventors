@@ -144,6 +144,10 @@ namespace Inkventors.EditorTools
             controller.AddParameter("Grounded", AnimatorControllerParameterType.Bool);
             controller.AddParameter("Climbing", AnimatorControllerParameterType.Bool);
             controller.AddParameter("VerticalSpeed", AnimatorControllerParameterType.Float);
+            // Hand IK lets the player hold carried objects.
+            var layers = controller.layers;
+            layers[0].iKPass = true;
+            controller.layers = layers;
             var sm = controller.layers[0].stateMachine;
 
             var locomotion = controller.CreateBlendTreeInController("Locomotion", out var tree, 0);

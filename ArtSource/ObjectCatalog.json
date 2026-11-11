@@ -8,7 +8,7 @@
       "height": 0.6, "mass": 1, "tags": ["carregavel", "apaga_fogo"] },
 
     { "id": "escada", "displayName": "Escada", "words": ["escada", "escadinha", "escada de madeira"],
-      "height": 4.3, "mass": 20, "anchored": true, "yaw": 180, "tags": ["escalavel"] },
+      "height": 4.3, "mass": 20, "anchored": true, "yaw": 100, "tags": ["escalavel"] },
     { "id": "caixa", "displayName": "Caixa", "words": ["caixa", "caixote", "caixa de madeira", "engradado"],
       "height": 1.0, "mass": 45, "tags": ["carregavel", "pesado", "inflamavel"] },
     { "id": "trampolim", "displayName": "Trampolim", "words": ["trampolim", "cama elástica", "pula-pula"],
@@ -18,7 +18,7 @@
     { "id": "ponte", "displayName": "Ponte", "words": ["ponte", "pontezinha", "passarela", "pinguela"],
       "height": 1.0, "length": 10.0, "mass": 100, "anchored": true, "yaw": 180, "tags": ["ponte", "inflamavel"] },
     { "id": "balao", "displayName": "Balão", "words": ["balão", "balão de ar quente", "dirigível"],
-      "height": 3.6, "mass": 50, "anchored": true, "yaw": 180, "tags": ["flutua"] },
+      "height": 5.4, "mass": 50, "anchored": true, "yaw": 180, "tags": ["flutua"] },
 
     { "id": "maca", "displayName": "Maçã", "words": ["maçã", "fruta"],
       "height": 0.4, "mass": 0.5, "tags": ["carregavel", "comida"], "food": "fruta" },

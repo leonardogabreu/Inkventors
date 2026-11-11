@@ -48,6 +48,8 @@ namespace Inkventors.Gameplay
         bool jumpQueued;
         float controlLockUntil;
         int ladderContacts;
+        Climbable ladder;
+        float climbSide; // which side of the ladder the player hangs on (-1 left, 1 right)
 
         static readonly int SpeedHash = Animator.StringToHash("Speed");
         static readonly int GroundedHash = Animator.StringToHash("Grounded");
@@ -89,8 +91,20 @@ namespace Inkventors.Gameplay
             var velocity = body.linearVelocity;
             if (Climbing)
             {
-                velocity = new Vector3(input.x * climbSpeed * 0.8f, input.y * climbSpeed, 0f);
-                if (jumpQueued) { Climbing = false; velocity.y = jumpSpeed * 0.8f; }
+                // Hug the ladder from the side, facing it.
+                FacingSign = -climbSide;
+                float targetX = ladder.CenterX + climbSide * (ladder.HalfDepthAt(body.position.y + 0.5f) + 0.18f);
+                float vx = Mathf.Clamp((targetX - body.position.x) * 12f, -4f, 4f);
+                velocity = new Vector3(vx, input.y * climbSpeed, 0f);
+                // Nothing to step onto at the top: stay on the last rung instead of climbing into the air.
+                if (velocity.y > 0f && body.position.y >= ladder.TopY - 1.0f && !LedgeNear(ladder.TopY))
+                    velocity.y = 0f;
+                if (jumpQueued)
+                {
+                    Climbing = false;
+                    velocity = new Vector3(climbSide * 3f, jumpSpeed * 0.7f, 0f);
+                    FacingSign = climbSide;
+                }
             }
             else if (Time.time >= controlLockUntil)
             {
@@ -111,7 +125,7 @@ namespace Inkventors.Gameplay
         void TurnVisual()
         {
             if (visual == null) return;
-            float yaw = Climbing ? 0f : (FacingSign > 0 ? 90f : -90f);
+            float yaw = FacingSign > 0 ? 90f : -90f;
             visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.Euler(0, yaw, 0), 15f * Time.fixedDeltaTime);
         }
 
@@ -217,20 +231,37 @@ namespace Inkventors.Gameplay
 
         void UpdateClimbing(Vector2 input)
         {
-            if (ladderContacts <= 0) { Climbing = false; return; }
-            if (!Climbing && Mathf.Abs(input.y) > 0.1f && !(Grounded && input.y < 0)) Climbing = true;
+            if (ladderContacts <= 0 || ladder == null) { Climbing = false; return; }
+            if (!Climbing && Mathf.Abs(input.y) > 0.1f && !(Grounded && input.y < 0))
+            {
+                ladder.Measure();
+                float dx = body.position.x - ladder.CenterX;
+                float side = Mathf.Abs(dx) > 0.05f ? Mathf.Sign(dx) : -FacingSign;
+                // Walking away from the ladder while pressing W does not grab it.
+                if (input.x * side < 0.5f)
+                {
+                    climbSide = side;
+                    Climbing = true;
+                }
+            }
             if (Climbing && Grounded && input.y < 0) Climbing = false;
+            // Pressing away from the ladder lets go.
+            if (Climbing && input.x * climbSide > 0.5f) Climbing = false;
         }
 
         void OnTriggerEnter(Collider other)
         {
-            if (other.GetComponentInParent<Climbable>() != null) ladderContacts++;
+            var found = other.GetComponentInParent<Climbable>();
+            if (found == null) return;
+            ladderContacts++;
+            ladder = found;
         }
 
         void OnTriggerExit(Collider other)
         {
             if (other.GetComponentInParent<Climbable>() == null) return;
             ladderContacts = Mathf.Max(0, ladderContacts - 1);
+            if (ladderContacts == 0) ladder = null;
             if (ladderContacts == 0 && Climbing)
             {
                 Climbing = false;
@@ -242,6 +273,19 @@ namespace Inkventors.Gameplay
                     if (side != 0f) controlLockUntil = Time.time + 0.3f;
                 }
             }
+        }
+
+        /// <summary>Is there somewhere to stand near the given height, beside the player?</summary>
+        bool LedgeNear(float height)
+        {
+            foreach (float side in new[] { 1f, -1f })
+            {
+                var from = new Vector3(transform.position.x + side * 1.6f, height + 1.2f, 0f);
+                if (Physics.Raycast(from, Vector3.down, out var hit, 2.6f, ~0, QueryTriggerInteraction.Ignore) &&
+                    System.Array.IndexOf(ownColliders, hit.collider) < 0 && hit.point.y > height - 1.2f)
+                    return true;
+            }
+            return false;
         }
 
         float LedgeSide()

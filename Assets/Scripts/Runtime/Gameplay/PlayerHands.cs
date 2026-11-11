@@ -12,7 +12,8 @@ namespace Inkventors.Gameplay
     public class PlayerHands : MonoBehaviour
     {
         public float reach = 1.7f;
-        public float holdHeight = 1.95f;
+        [Tooltip("Height of a carried object's center above the feet.")]
+        public float holdHeight = 1.0f;
 
         public ObjectTraits Held { get; private set; }
 
@@ -21,13 +22,22 @@ namespace Inkventors.Gameplay
 
         PlayerController player;
         Collider[] heldColliders;
+        Vector3 heldCenterOffset, heldExtents;
+        CarryIK ik;
         readonly Collider[] nearby = new Collider[16];
 
-        void Awake() => player = GetComponent<PlayerController>();
+        void Awake()
+        {
+            player = GetComponent<PlayerController>();
+            var animator = player.animator != null ? player.animator : GetComponentInChildren<Animator>();
+            if (animator != null && animator.isHuman && !animator.TryGetComponent(out ik))
+                ik = animator.gameObject.AddComponent<CarryIK>();
+        }
 
         void Update()
         {
             if (Held == null && heldColliders != null) Release(); // destroyed while held
+            UpdateHold(); // before the Animator runs, so the hand IK uses this frame's grips
             UpdatePrompt();
 
             var keyboard = Keyboard.current;
@@ -56,10 +66,46 @@ namespace Inkventors.Gameplay
             }
         }
 
-        void LateUpdate()
+        void LateUpdate() => UpdateHold();
+
+        /// <summary>
+        /// Holds the object in front of the chest: small things in the right hand,
+        /// bigger ones between both hands.
+        /// </summary>
+        void UpdateHold()
         {
-            if (Held == null) return;
-            Held.transform.position = transform.position + Vector3.up * holdHeight;
+            if (Held == null)
+            {
+                if (ik != null) ik.RightGrip = ik.LeftGrip = null;
+                return;
+            }
+            var forward = player.visual != null ? player.visual.forward : Vector3.right * player.FacingSign;
+            forward.y = 0f;
+            forward = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.right * player.FacingSign;
+            var right = Vector3.Cross(Vector3.up, forward);
+            var feet = transform.position;
+
+            float depth = Mathf.Abs(forward.x) * heldExtents.x + Mathf.Abs(forward.z) * heldExtents.z;
+            float width = Mathf.Abs(right.x) * heldExtents.x + Mathf.Abs(right.z) * heldExtents.z;
+            bool small = Mathf.Max(heldExtents.x, heldExtents.y, heldExtents.z) < 0.22f;
+
+            Vector3 center;
+            if (small)
+            {
+                center = feet + Vector3.up * (holdHeight - 0.05f) + forward * (0.3f + depth) + right * 0.12f;
+                if (ik != null) { ik.RightGrip = center + Vector3.down * heldExtents.y * 0.6f; ik.LeftGrip = null; }
+            }
+            else
+            {
+                center = feet + Vector3.up * holdHeight + forward * (0.2f + depth);
+                var low = Vector3.down * Mathf.Min(heldExtents.y * 0.3f, 0.1f);
+                if (ik != null)
+                {
+                    ik.RightGrip = center + right * width + low;
+                    ik.LeftGrip = center - right * width + low;
+                }
+            }
+            Held.transform.position = center - heldCenterOffset;
         }
 
         void PickUp(ObjectTraits item)
@@ -68,6 +114,15 @@ namespace Inkventors.Gameplay
             item.IsCarried = true;
             heldColliders = item.GetComponentsInChildren<Collider>();
             foreach (var c in heldColliders) c.enabled = false;
+            var bounds = new Bounds(item.transform.position, Vector3.zero);
+            bool any = false;
+            foreach (var r in item.GetComponentsInChildren<Renderer>())
+            {
+                if (!any) { bounds = r.bounds; any = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            heldCenterOffset = bounds.center - item.transform.position;
+            heldExtents = bounds.extents;
             if (item.Body != null) item.Body.isKinematic = true;
             player.Carrying = true;
         }

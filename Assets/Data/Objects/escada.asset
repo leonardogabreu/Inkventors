@@ -23,7 +23,7 @@ MonoBehaviour:
   length: 0
   mass: 20
   anchored: 1
-  yaw: 180
+  yaw: 100
   tags:
   - escalavel
   food: 

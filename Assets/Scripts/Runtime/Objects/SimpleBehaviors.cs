@@ -7,19 +7,76 @@ namespace Inkventors.Objects
     public class Carryable : MonoBehaviour { }
 
     /// <summary>
-    /// Ladders: the player climbs with W/S while inside it. Its colliders become triggers so the
-    /// player passes through the rungs instead of bumping into them.
+    /// Ladders, seen side-on: the player stands beside one, faces it and climbs with W/S.
+    /// Its colliders become a single trigger so nothing bumps into the rungs.
     /// </summary>
     public class Climbable : MonoBehaviour
     {
+        [Tooltip("How far beside the ladder the player can grab it.")]
+        public float grabMargin = 0.8f;
+
+        [Tooltip("Half thickness of the ladder at its top, as a fraction of the base (it is an A-frame).")]
+        public float topTaper = 0.12f;
+
+        /// <summary>Ladder center along x, in world space (the ladder is seen side-on).</summary>
+        public float CenterX { get; private set; }
+
+        float bottomY, topY, bottomHalf = 0.15f, topHalf = 0.05f;
+        BoxCollider box;
+        Vector3 sizedForScale;
+
         void Start()
         {
-            foreach (var c in GetComponentsInChildren<Collider>())
-            {
-                if (c is MeshCollider mc) mc.convex = true;
-                c.isTrigger = true;
-            }
+            // Replace the mesh colliders with one generous trigger box around the ladder.
+            foreach (var c in GetComponentsInChildren<Collider>()) Destroy(c);
+            box = gameObject.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            FitBox();
         }
+
+        void Update()
+        {
+            // The ladder pops in from a tiny scale; keep the grab margin in meters as it grows.
+            if (transform.lossyScale != sizedForScale) FitBox();
+        }
+
+        void FitBox()
+        {
+            var local = Local();
+            var scale = transform.lossyScale;
+            sizedForScale = scale;
+            box.center = local.center;
+            box.size = local.size + new Vector3(grabMargin * 2f / Mathf.Max(scale.x, 0.01f), 0f, grabMargin * 2f / Mathf.Max(scale.z, 0.01f));
+            Measure();
+        }
+
+        Bounds Local()
+        {
+            var traits = GetComponent<ObjectTraits>();
+            return traits != null ? traits.LocalRendererBounds() : new Bounds(Vector3.up, Vector3.one);
+        }
+
+        /// <summary>Works out where the ladder's sides are in world space (call again if it moved).</summary>
+        public void Measure()
+        {
+            var local = Local();
+            var scale = transform.lossyScale;
+            var depthAxis = transform.forward;  // the A-frame opens along its local z
+            var widthAxis = transform.right;
+            float depth = local.extents.z * scale.z * Mathf.Abs(depthAxis.x);
+            float width = local.extents.x * scale.x * Mathf.Abs(widthAxis.x);
+            CenterX = transform.TransformPoint(local.center).x;
+            bottomHalf = depth + width;
+            topHalf = depth * topTaper + width;
+            bottomY = transform.TransformPoint(local.min).y;
+            topY = bottomY + local.size.y * scale.y;
+        }
+
+        /// <summary>Height of the ladder's top in world space.</summary>
+        public float TopY => topY;
+
+        /// <summary>Distance from the center to the ladder's side at height <paramref name="y"/>.</summary>
+        public float HalfDepthAt(float y) => Mathf.Lerp(bottomHalf, topHalf, Mathf.InverseLerp(bottomY, topY, y));
     }
 
     /// <summary>Trampolines and mushrooms: launches whatever lands on top.</summary>
@@ -163,29 +220,31 @@ namespace Inkventors.Objects
     }
 
     /// <summary>
-    /// Hot-air balloon, a mount: once the player gets in (E) it rises, then the rider steers it
-    /// with A/D and W/S. It stops at walls and never sinks into the ground.
+    /// Hot-air balloon, a mount: the player gets in with E and flies it with A/D and W/S.
+    /// It stops at walls and ceilings, never sinks into the ground and only goes so high.
     /// </summary>
     public class Floater : MonoBehaviour, IMovingPlatform, IMountable
     {
-        public float riseHeight = 4.5f;
-        public float riseSpeed = 1.2f;
         public float steerSpeed = 2.4f;
-        public float climbSpeed = 1.6f;
-        public float maxExtraHeight = 2f;
+        public float climbSpeed = 1.8f;
+        [Tooltip("Highest the basket can go above where the balloon appeared.")]
+        public float maxAltitude = 7f;
         [Tooltip("How high the rider's feet sit above the bottom of the basket.")]
-        public float seatHeight = 0.12f;
+        public float seatHeight = -0.08f;
 
         public Vector3 Velocity { get; private set; }
         public string GetOnLabel => "subir no balão";
         public string GetOffLabel => "descer do balão";
 
         Vector3 start;
-        bool started, risen;
+        bool started;
         Vector2 steer;
         Rigidbody body;
         BoxCollider basket;
-        float height = 3f, halfWidth = 1f;
+        Vector3 localSize = new Vector3(0.6f, 1f, 0.6f);
+        // Measured from the current scale: the balloon pops in from a tiny size.
+        float Height => localSize.y * transform.lossyScale.y;
+        float HalfWidth => Mathf.Max(localSize.x * transform.lossyScale.x, localSize.z * transform.lossyScale.z) * 0.5f;
         readonly RaycastHit[] hits = new RaycastHit[8];
 
         void Start()
@@ -193,12 +252,7 @@ namespace Inkventors.Objects
             start = transform.position;
             body = GetComponent<Rigidbody>();
             basket = GetComponent<BoxCollider>();
-            if (TryGetComponent<ObjectTraits>(out var traits))
-            {
-                var size = Vector3.Scale(traits.LocalRendererBounds().size, transform.lossyScale);
-                height = size.y;
-                halfWidth = Mathf.Max(size.x, size.z) * 0.5f;
-            }
+            if (TryGetComponent<ObjectTraits>(out var traits)) localSize = traits.LocalRendererBounds().size;
             GameMessages.Show("Chegue perto do balão e aperte E para subir!");
         }
 
@@ -219,7 +273,11 @@ namespace Inkventors.Objects
             return new Vector3(b.center.x + side * (b.extents.x + 0.45f), b.max.y + 0.05f, 0f);
         }
 
-        public void OnMounted(PlayerController rider) => started = true;
+        public void OnMounted(PlayerController rider)
+        {
+            if (!started) GameMessages.Show("A/D: mover o balão · W/S: subir e descer", 4f);
+            started = true;
+        }
 
         public void OnDismounted(PlayerController rider) => steer = Vector2.zero;
 
@@ -235,25 +293,12 @@ namespace Inkventors.Objects
             var pos = body != null ? body.position : transform.position;
             var target = pos;
             float dt = Time.fixedDeltaTime;
-            float topY = start.y + riseHeight;
-
-            if (!risen)
-            {
-                target.y = Mathf.MoveTowards(pos.y, topY, riseSpeed * dt);
-                if (topY - target.y < 0.01f)
-                {
-                    risen = true;
-                    if (PlayerController.Instance != null && PlayerController.Instance.Mount == (IMountable)this)
-                        GameMessages.Show("A/D: guiar o balão · W/S: subir e descer", 4f);
-                }
-            }
-            else
-            {
-                if (Mathf.Abs(steer.x) > 0.01f && !Blocked(Mathf.Sign(steer.x)))
-                    target.x += steer.x * steerSpeed * dt;
-                if (Mathf.Abs(steer.y) > 0.01f)
-                    target.y = Mathf.Clamp(pos.y + steer.y * climbSpeed * dt, FloorY(pos), topY + maxExtraHeight);
-            }
+            if (Mathf.Abs(steer.x) > 0.01f && !Blocked(Mathf.Sign(steer.x)))
+                target.x += steer.x * steerSpeed * dt;
+            if (steer.y > 0.01f && !CeilingAbove())
+                target.y = Mathf.Min(pos.y + steer.y * climbSpeed * dt, Mathf.Max(pos.y, start.y + maxAltitude));
+            else if (steer.y < -0.01f)
+                target.y = Mathf.Max(pos.y + steer.y * climbSpeed * dt, Mathf.Min(pos.y, FloorY(pos)));
             Velocity = (target - pos) / dt;
             if (body != null) body.MovePosition(target);
             else transform.position = target;
@@ -263,15 +308,25 @@ namespace Inkventors.Objects
         bool Blocked(float side)
         {
             var b = Basket;
-            float top = b.min.y + height;
+            float top = b.min.y + Height;
             foreach (float y in new[] { b.center.y, (b.center.y + top) * 0.5f, top - 0.3f })
             {
                 var from = new Vector3(b.center.x, y, 0f);
-                float reach = (y == b.center.y ? b.extents.x : halfWidth) + 0.3f;
+                float reach = (y == b.center.y ? b.extents.x : HalfWidth) + 0.3f;
                 int count = Physics.RaycastNonAlloc(from, Vector3.right * side, hits, reach, ~0, QueryTriggerInteraction.Ignore);
                 for (int i = 0; i < count; i++)
                     if (!IsOwnOrRider(hits[i].collider)) return true;
             }
+            return false;
+        }
+
+        bool CeilingAbove()
+        {
+            var b = Basket;
+            var from = new Vector3(b.center.x, b.min.y + Height - 0.2f, 0f);
+            int count = Physics.RaycastNonAlloc(from, Vector3.up, hits, 0.5f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (!IsOwnOrRider(hits[i].collider)) return true;
             return false;
         }
 

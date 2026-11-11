@@ -78,7 +78,7 @@ namespace Inkventors.UI
             var promptRow = new VisualElement();
             promptRow.pickingMode = PickingMode.Ignore;
             promptRow.style.position = Position.Absolute;
-            promptRow.style.bottom = 120; promptRow.style.left = 0; promptRow.style.right = 0;
+            promptRow.style.bottom = 165; promptRow.style.left = 0; promptRow.style.right = 0;
             promptRow.style.alignItems = Align.Center;
             prompt = Text(19, true);
             prompt.style.color = Color.white;

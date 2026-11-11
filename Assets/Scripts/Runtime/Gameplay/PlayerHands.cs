@@ -97,12 +97,14 @@ namespace Inkventors.Gameplay
             }
             else
             {
-                center = feet + Vector3.up * holdHeight + forward * (0.2f + depth);
-                var low = Vector3.down * Mathf.Min(heldExtents.y * 0.3f, 0.1f);
+                // Hugged against the chest: near face close to the body, hands on its sides.
+                center = feet + Vector3.up * holdHeight + forward * (0.12f + depth * 0.85f);
+                var grip = center - forward * depth * 0.45f + Vector3.down * Mathf.Min(heldExtents.y * 0.3f, 0.12f);
+                float side = Mathf.Min(width * 0.9f, 0.45f);
                 if (ik != null)
                 {
-                    ik.RightGrip = center + right * width + low;
-                    ik.LeftGrip = center - right * width + low;
+                    ik.RightGrip = grip + right * side;
+                    ik.LeftGrip = grip - right * side;
                 }
             }
             Held.transform.position = center - heldCenterOffset;
@@ -125,6 +127,7 @@ namespace Inkventors.Gameplay
             heldExtents = bounds.extents;
             if (item.Body != null) item.Body.isKinematic = true;
             player.Carrying = true;
+            player.CarriedMass = item.definition != null ? item.definition.mass : 1f;
         }
 
         void Drop()

@@ -20,6 +20,9 @@ namespace Inkventors.Gameplay
         public float climbSpeed = 3f;
         public float groundCheckRadius = 0.3f;
 
+        [Tooltip("From this mass (kg) up, the player uses the heavy carrying animation.")]
+        public float heavyMass = 5f;
+
         [Tooltip("Turned to face the walking direction.")]
         public Transform visual;
 
@@ -31,8 +34,13 @@ namespace Inkventors.Gameplay
         /// <summary>Set by the word input so typing does not move the player.</summary>
         public bool InputBlocked { get; set; }
 
-        /// <summary>Set while carrying something, to walk a little slower.</summary>
+        /// <summary>Set while carrying something, to walk slower (more so the heavier it is).</summary>
         public bool Carrying { get; set; }
+
+        /// <summary>Mass of what is being carried, in kg.</summary>
+        public float CarriedMass { get; set; }
+
+        float CarrySpeed => Mathf.Lerp(carrySpeed + 0.6f, carrySpeed - 1.2f, Mathf.InverseLerp(1f, 100f, CarriedMass));
 
         public bool Grounded { get; private set; }
         public bool Climbing { get; private set; }
@@ -49,12 +57,16 @@ namespace Inkventors.Gameplay
         float controlLockUntil;
         int ladderContacts;
         Climbable ladder;
+        Climbable passingThrough; // ladder whose collision is off while climbing it
+        float steepSide;          // +1/-1 while pressing against a fixed surface too steep to walk up
         float climbSide; // which side of the ladder the player hangs on (-1 left, 1 right)
 
         static readonly int SpeedHash = Animator.StringToHash("Speed");
         static readonly int GroundedHash = Animator.StringToHash("Grounded");
         static readonly int ClimbingHash = Animator.StringToHash("Climbing");
         static readonly int VerticalHash = Animator.StringToHash("VerticalSpeed");
+        static readonly int CarryingHash = Animator.StringToHash("Carrying");
+        bool? hasCarryingParameter;
 
         void Awake()
         {
@@ -87,6 +99,7 @@ namespace Inkventors.Gameplay
 
             UpdateGround();
             UpdateClimbing(input);
+            UpdateLadderCollision();
 
             var velocity = body.linearVelocity;
             if (Climbing)
@@ -108,13 +121,16 @@ namespace Inkventors.Gameplay
             }
             else if (Time.time >= controlLockUntil)
             {
-                float target = input.x * (Carrying ? carrySpeed : moveSpeed);
+                float target = input.x * (Carrying ? CarrySpeed : moveSpeed);
                 float platformX = Platform != null ? Platform.Velocity.x : 0f;
                 velocity.x = Mathf.MoveTowards(velocity.x, target + platformX, acceleration * Time.fixedDeltaTime);
+                // Pushing into a steep slope (a ladder's side) would slide the player up it.
+                if (steepSide != 0f && velocity.x * steepSide > 0f) velocity.x = 0f;
                 if (Platform != null && velocity.y < Platform.Velocity.y) velocity.y = Platform.Velocity.y;
                 if (jumpQueued && Grounded) velocity.y = jumpSpeed;
             }
             jumpQueued = false;
+            steepSide = 0f; // refreshed by OnCollisionStay after this physics step
             body.useGravity = !Climbing;
             body.linearVelocity = velocity;
 
@@ -249,6 +265,18 @@ namespace Inkventors.Gameplay
             if (Climbing && input.x * climbSide > 0.5f) Climbing = false;
         }
 
+        void OnCollisionStay(Collision collision)
+        {
+            // Only fixed things: movable objects (boxes, the water drop) can still be pushed.
+            var other = collision.rigidbody;
+            if (other != null && !other.isKinematic) return;
+            for (int i = 0; i < collision.contactCount; i++)
+            {
+                var n = collision.GetContact(i).normal;
+                if (n.y < 0.6f && n.y > -0.3f && Mathf.Abs(n.x) > 0.3f) steepSide = -Mathf.Sign(n.x);
+            }
+        }
+
         void OnTriggerEnter(Collider other)
         {
             var found = other.GetComponentInParent<Climbable>();
@@ -275,6 +303,43 @@ namespace Inkventors.Gameplay
             }
         }
 
+        /// <summary>
+        /// The ladder is solid, so the player turns its collision off while climbing and back on
+        /// once clear of it (turning it on while overlapping would shove the player out).
+        /// </summary>
+        void UpdateLadderCollision()
+        {
+            if (Climbing && ladder != null && passingThrough != ladder)
+            {
+                SetLadderCollision(passingThrough, true);
+                passingThrough = ladder;
+                SetLadderCollision(passingThrough, false);
+            }
+            else if (!Climbing && passingThrough != null && !Overlaps(passingThrough))
+            {
+                SetLadderCollision(passingThrough, true);
+                passingThrough = null;
+            }
+        }
+
+        void SetLadderCollision(Climbable target, bool enabled)
+        {
+            if (target == null) return;
+            foreach (var solid in target.Solids)
+                foreach (var own in ownColliders)
+                    if (solid != null && own != null) Physics.IgnoreCollision(own, solid, !enabled);
+        }
+
+        bool Overlaps(Climbable target)
+        {
+            foreach (var solid in target.Solids)
+                foreach (var own in ownColliders)
+                    if (solid != null && Physics.ComputePenetration(own, own.transform.position, own.transform.rotation,
+                            solid, solid.transform.position, solid.transform.rotation, out _, out _))
+                        return true;
+            return false;
+        }
+
         /// <summary>Is there somewhere to stand near the given height, beside the player?</summary>
         bool LedgeNear(float height)
         {
@@ -282,11 +347,14 @@ namespace Inkventors.Gameplay
             {
                 var from = new Vector3(transform.position.x + side * 1.6f, height + 1.2f, 0f);
                 if (Physics.Raycast(from, Vector3.down, out var hit, 2.6f, ~0, QueryTriggerInteraction.Ignore) &&
-                    System.Array.IndexOf(ownColliders, hit.collider) < 0 && hit.point.y > height - 1.2f)
+                    IsLedge(hit.collider) && hit.point.y > height - 1.2f)
                     return true;
             }
             return false;
         }
+
+        // Something to step onto: not the player, and not the ladder itself.
+        bool IsLedge(Collider c) => System.Array.IndexOf(ownColliders, c) < 0 && c.GetComponentInParent<Climbable>() == null;
 
         float LedgeSide()
         {
@@ -294,7 +362,7 @@ namespace Inkventors.Gameplay
             {
                 var from = transform.position + new Vector3(side * 1.1f, 0.6f, 0f);
                 if (Physics.Raycast(from, Vector3.down, out var hit, 1.6f, ~0, QueryTriggerInteraction.Ignore) &&
-                    System.Array.IndexOf(ownColliders, hit.collider) < 0)
+                    IsLedge(hit.collider))
                     return side;
             }
             return 0f;
@@ -308,6 +376,9 @@ namespace Inkventors.Gameplay
             animator.SetBool(GroundedHash, Grounded || Climbing);
             animator.SetBool(ClimbingHash, Climbing);
             animator.SetFloat(VerticalHash, Climbing ? Mathf.Abs(velocity.y) : velocity.y);
+            hasCarryingParameter ??= System.Array.Exists(animator.parameters, p => p.nameHash == CarryingHash);
+            // Light things (an apple, a key) are held in one hand while walking normally.
+            if (hasCarryingParameter.Value) animator.SetBool(CarryingHash, Carrying && CarriedMass >= heavyMass);
         }
     }
 

@@ -16,7 +16,7 @@ namespace Inkventors.EditorTools
     {
         public const string CharactersRoot = "Assets/Art/Characters";
         public const string PrefabsRoot = "Assets/Prefabs/Characters";
-        const string ImportMarker = "inkventors-character-v1";
+        const string ImportMarker = "inkventors-character-v2";
 
         [MenuItem("Inkventors/Build Characters")]
         public static void BuildAll()
@@ -103,10 +103,15 @@ namespace Inkventors.EditorTools
                         if (clips.Length == 1) clip.name = fileTag;
                         string n = clip.name.ToLowerInvariant();
                         bool oneShot = n.Contains("jump") || n.Contains("wave");
+                        bool climb = n.Contains("ladder") || n.Contains("climb");
+                        bool carry = n.Contains("carregar");
                         clip.loopTime = !oneShot;
                         clip.lockRootRotation = true;
-                        clip.lockRootPositionXZ = true;
-                        clip.lockRootHeightY = !n.Contains("jump");
+                        // Carry clips (Mixamo) walk forward: leave that as root motion, which is discarded.
+                        clip.lockRootPositionXZ = !carry;
+                        // The climb clip rises during each cycle; baking that into the pose made the
+                        // body snap back down every loop. As root motion it is discarded instead.
+                        clip.lockRootHeightY = !n.Contains("jump") && !climb;
                         clip.keepOriginalOrientation = true;
                         clip.keepOriginalPositionXZ = true;
                         clip.keepOriginalPositionY = true;
@@ -144,6 +149,7 @@ namespace Inkventors.EditorTools
             controller.AddParameter("Grounded", AnimatorControllerParameterType.Bool);
             controller.AddParameter("Climbing", AnimatorControllerParameterType.Bool);
             controller.AddParameter("VerticalSpeed", AnimatorControllerParameterType.Float);
+            controller.AddParameter("Carrying", AnimatorControllerParameterType.Bool);
             // Hand IK lets the player hold carried objects.
             var layers = controller.layers;
             layers[0].iKPass = true;
@@ -157,6 +163,21 @@ namespace Inkventors.EditorTools
             AddChild(tree, Find(clips, "walk", "andar"), 2.5f);
             AddChild(tree, Find(clips, "run", "correr"), 5f);
             sm.defaultState = locomotion;
+
+            // Same locomotion, but leaning under a load (arms in front, heavier steps).
+            var carryClips = clips.Where(c => c.name.ToLowerInvariant().Contains("carregar")).ToList();
+            AnimatorState carrying = null;
+            if (carryClips.Count > 0)
+            {
+                carrying = controller.CreateBlendTreeInController("Carregando", out var carryTree, 0);
+                carryTree.blendParameter = "Speed";
+                carryTree.useAutomaticThresholds = false;
+                AddChild(carryTree, Find(carryClips, "parado"), 0f);
+                AddChild(carryTree, Find(carryClips, "andando"), 2f);
+                AddChild(carryTree, Find(carryClips, "correndo"), 4.5f);
+                Link(locomotion, carrying, AnimatorConditionMode.If, "Carrying", 0.2f);
+                Link(carrying, locomotion, AnimatorConditionMode.IfNot, "Carrying", 0.2f);
+            }
 
             var air = sm.AddState("Air");
             air.motion = Find(clips, "jump");
@@ -181,7 +202,30 @@ namespace Inkventors.EditorTools
             land.AddCondition(AnimatorConditionMode.If, 0, "Grounded");
             land.hasExitTime = false;
             land.duration = 0.15f;
+
+            if (carrying != null)
+            {
+                var carryToAir = Link(carrying, air, AnimatorConditionMode.IfNot, "Grounded", 0.1f);
+                carryToAir.AddCondition(AnimatorConditionMode.IfNot, 0, "Climbing");
+                var fromClimbCarrying = climb.AddTransition(carrying);
+                fromClimbCarrying.AddCondition(AnimatorConditionMode.IfNot, 0, "Climbing");
+                fromClimbCarrying.AddCondition(AnimatorConditionMode.If, 0, "Carrying");
+                fromClimbCarrying.duration = 0.15f;
+                var landCarrying = Link(air, carrying, AnimatorConditionMode.If, "Grounded", 0.15f);
+                landCarrying.AddCondition(AnimatorConditionMode.If, 0, "Carrying");
+                land.AddCondition(AnimatorConditionMode.IfNot, 0, "Carrying");
+                fromClimb.AddCondition(AnimatorConditionMode.IfNot, 0, "Carrying");
+            }
             return controller;
+        }
+
+        static AnimatorStateTransition Link(AnimatorState from, AnimatorState to, AnimatorConditionMode mode, string parameter, float duration)
+        {
+            var t = from.AddTransition(to);
+            t.AddCondition(mode, 0, parameter);
+            t.hasExitTime = false;
+            t.duration = duration;
+            return t;
         }
 
         static AnimatorController NpcController(string folder, List<AnimationClip> clips)

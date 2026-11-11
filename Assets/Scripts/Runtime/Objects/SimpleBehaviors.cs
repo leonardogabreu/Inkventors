@@ -8,7 +8,7 @@ namespace Inkventors.Objects
 
     /// <summary>
     /// Ladders, seen side-on: the player stands beside one, faces it and climbs with W/S.
-    /// Its colliders become a single trigger so nothing bumps into the rungs.
+    /// The ladder is solid; a wider trigger around it is where the player can grab it.
     /// </summary>
     public class Climbable : MonoBehaviour
     {
@@ -21,14 +21,21 @@ namespace Inkventors.Objects
         /// <summary>Ladder center along x, in world space (the ladder is seen side-on).</summary>
         public float CenterX { get; private set; }
 
+        /// <summary>The ladder's solid colliders (the player ignores them while climbing).</summary>
+        public Collider[] Solids { get; private set; } = new Collider[0];
+
         float bottomY, topY, bottomHalf = 0.15f, topHalf = 0.05f;
         BoxCollider box;
         Vector3 sizedForScale;
 
         void Start()
         {
-            // Replace the mesh colliders with one generous trigger box around the ladder.
-            foreach (var c in GetComponentsInChildren<Collider>()) Destroy(c);
+            Solids = GetComponentsInChildren<Collider>();
+            foreach (var c in Solids)
+            {
+                if (c is MeshCollider mc) mc.convex = true;
+                c.isTrigger = false;
+            }
             box = gameObject.AddComponent<BoxCollider>();
             box.isTrigger = true;
             FitBox();

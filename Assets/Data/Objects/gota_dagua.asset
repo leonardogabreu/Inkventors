@@ -21,7 +21,15 @@ MonoBehaviour:
   - "\xE1gua"
   - pingo
   - "pingo d'\xE1gua"
+  spawnable: 1
   height: 0.6
+  length: 0
   mass: 1
   anchored: 0
+  yaw: 155
+  tags:
+  - carregavel
+  - apaga_fogo
+  food: 
+  eats: 
   prefab: {fileID: 8294609752401699488, guid: b8667ac2d4a2e7f6bbf67bcc15405896, type: 3}

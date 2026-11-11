@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ffc50fa43d95fe19e19fef408d5d0d, type: 3}
+  m_Name: caixa
+  m_EditorClassIdentifier: Inkventors.Runtime::Inkventors.Words.ObjectDefinition
+  id: caixa
+  displayName: Caixa
+  words:
+  - caixa
+  - caixote
+  - caixa de madeira
+  - engradado
+  spawnable: 1
+  height: 1
+  length: 0
+  mass: 45
+  anchored: 0
+  yaw: 155
+  tags:
+  - carregavel
+  - pesado
+  - inflamavel
+  food: 
+  eats: 
+  prefab: {fileID: 3390386308392275073, guid: 9921699b13e295caca649b1eef7c1851, type: 3}

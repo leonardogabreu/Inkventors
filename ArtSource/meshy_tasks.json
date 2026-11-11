@@ -1,0 +1,116 @@
+{
+  "_info": "Meshy task ids per asset (image = concept image task, model = image-to-3d task). Kept for provenance and re-downloads.",
+  "dinossauro": {
+    "model": "01a1c6d6-09f3-753f-b579-8009cc98cf8d"
+  },
+  "arvore": {
+    "model": "01a1c6d6-15e8-73d1-8f35-c13d3cc8fc9a"
+  },
+  "gota_dagua": {
+    "model": "01a1c6d6-2185-705b-94c4-6b06b8d43889"
+  },
+  "protagonista": {
+    "image": "01a1c74e-ceb9-74b8-83aa-83113b99008d",
+    "model": "01a1c751-5f6b-7619-90db-de4c3f82dd4c",
+    "rig": "01a1c756-a305-7531-94d0-d044947ed7ce",
+    "animation": "01a1c75d-1e9f-733a-b800-98067a185e0a"
+  },
+  "fazendeira": {
+    "image": "01a1c74e-d5bf-71b6-a1cc-f7845b70652a",
+    "model": "01a1c751-6386-7140-a908-dcf47f90b4a1",
+    "rig": "01a1c756-b1d2-7457-8651-d8021a91b5a7",
+    "animation": "01a1c75d-2101-72c7-8b62-18912d13228c"
+  },
+  "escada": {
+    "image": "01a1c74e-dbc4-77ec-8fe4-98da3922cd92",
+    "model": "01a1c751-68ab-777a-b3e3-28e8e06e7ddb"
+  },
+  "maca": {
+    "image": "01a1c74e-e166-72f7-a404-855dd658dcee",
+    "model": "01a1c751-6be2-7418-b9e6-afce5f1bdd56"
+  },
+  "extintor": {
+    "image": "01a1c74e-e690-7499-8106-9411ba33235a",
+    "model": "01a1c751-6ef6-700f-a009-00484ed5f2cc"
+  },
+  "trampolim": {
+    "image": "01a1c74e-ebc2-7389-ad22-3652406088ed",
+    "model": "01a1c751-722e-7383-9d9a-db6f0f490dc1"
+  },
+  "caixa": {
+    "image": "01a1c752-822f-7547-8f41-942b8db12f05",
+    "model": "01a1c756-1302-76d8-b16f-aeaa056edf5a"
+  },
+  "cogumelo": {
+    "image": "01a1c752-8aaa-741e-be56-5887143a7fa6",
+    "model": "01a1c756-1761-77b6-8e0a-3c11ac5d84fc"
+  },
+  "ponte": {
+    "image": "01a1c752-9161-72c7-a603-40cccce527b7",
+    "model": "01a1c756-1afa-72f3-8a93-1e8d3cc1ea5c"
+  },
+  "balao": {
+    "image": "01a1c752-9eef-766a-b8a1-6061fe3cb98e",
+    "model": "01a1c756-1ef8-72fb-9bad-9b13cc8a2488"
+  },
+  "bolo": {
+    "image": "01a1c752-a768-7609-8bed-b01fc3f3a248",
+    "model": "01a1c756-235f-705d-9d08-bed2d30c40a8"
+  },
+  "carne": {
+    "image": "01a1c752-ae91-7022-a142-523290e81fa5",
+    "model": "01a1c756-275e-7316-bd03-7e3fa2afeb6a"
+  },
+  "queijo": {
+    "image": "01a1c752-b561-7470-8e31-7366dda132f1",
+    "model": "01a1c756-2afa-7083-89a6-fd404eecce46"
+  },
+  "gelo": {
+    "image": "01a1c752-bc2d-729d-9602-3c5b603876e3",
+    "model": "01a1c756-2efb-77d8-a700-3aa1d1d8174d"
+  },
+  "pedra": {
+    "image": "01a1c752-c301-7186-aa91-55bca7e76ac7",
+    "model": "01a1c756-342b-76b9-b68c-59de20aa6124"
+  },
+  "bigorna": {
+    "image": "01a1c752-c964-75b2-a216-17ab41893e6a",
+    "model": "01a1c75e-36a8-768b-aedf-7cb8a4dbd788"
+  },
+  "chave": {
+    "image": "01a1c752-cfcf-73db-86ae-96ca8703e8c7",
+    "model": "01a1c75e-3a99-7075-90e6-333ecc4511c4"
+  },
+  "estrela": {
+    "image": "01a1c752-f829-7626-a5f6-0dec24d3b2e0",
+    "model": "01a1c75e-3e33-754a-927d-74595e056db2"
+  },
+  "bomba": {
+    "image": "01a1c755-0234-74f9-bde1-ae284e8aa45f",
+    "model": "01a1c75e-4259-7265-bf76-8a6accdac8c4"
+  },
+  "machado": {
+    "image": "01a1c755-09c8-77cd-bdf7-f8f1dfe4eec2",
+    "model": "01a1c75e-45cd-709a-bb20-dd33cdda9346"
+  },
+  "cachorro": {
+    "image": "01a1c755-1093-7646-bbd0-dc091a511f03",
+    "model": "01a1c75e-4900-7329-848b-1dbd29aaafcf"
+  },
+  "passaro": {
+    "image": "01a1c755-16fa-748b-b896-975861e5f262",
+    "model": "01a1c75e-4d02-71ac-affd-c674da280fdc"
+  },
+  "fogueira": {
+    "image": "01a1c755-1d65-723d-8309-3b8fb860d14a",
+    "model": "01a1c75e-509a-7142-b6bb-d12422cece9f"
+  },
+  "portao": {
+    "image": "01a1c755-2368-7191-ad0a-470775847d73",
+    "model": "01a1c75e-549b-7204-8171-8f2d5cc3e205"
+  },
+  "muro_rachado": {
+    "image": "01a1c755-2aff-7713-ae96-219c49453a3a",
+    "model": "01a1c75e-57f1-75a4-aea3-5696ca8b4e79"
+  }
+}

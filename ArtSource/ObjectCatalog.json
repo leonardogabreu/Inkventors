@@ -1,28 +1,61 @@
 {
   "objects": [
-    {
-      "id": "dinossauro",
-      "displayName": "Dinossauro",
-      "words": ["dinossauro", "dino", "tiranossauro", "tiranossauro rex", "t-rex", "rex"],
-      "height": 1.8,
-      "mass": 300,
-      "anchored": false
-    },
-    {
-      "id": "arvore",
-      "displayName": "Árvore",
-      "words": ["árvore", "macieira", "pé de maçã"],
-      "height": 3.2,
-      "mass": 500,
-      "anchored": true
-    },
-    {
-      "id": "gota_dagua",
-      "displayName": "Gota d'água",
-      "words": ["gota", "gota d'água", "gota de água", "água", "pingo", "pingo d'água"],
-      "height": 0.6,
-      "mass": 1,
-      "anchored": false
-    }
+    { "id": "dinossauro", "displayName": "Dinossauro", "words": ["dinossauro", "dino", "tiranossauro", "tiranossauro rex", "t-rex", "rex"],
+      "height": 1.8, "mass": 300, "tags": ["animal"], "eats": "carne" },
+    { "id": "arvore", "displayName": "Árvore", "words": ["árvore", "macieira", "pé de maçã"],
+      "height": 3.2, "mass": 500, "anchored": true, "tags": ["inflamavel", "cortavel"] },
+    { "id": "gota_dagua", "displayName": "Gota d'água", "words": ["gota", "gota d'água", "gota de água", "água", "pingo", "pingo d'água"],
+      "height": 0.6, "mass": 1, "tags": ["carregavel", "apaga_fogo"] },
+
+    { "id": "escada", "displayName": "Escada", "words": ["escada", "escadinha", "escada de madeira"],
+      "height": 4.3, "mass": 20, "anchored": true, "yaw": 180, "tags": ["escalavel"] },
+    { "id": "caixa", "displayName": "Caixa", "words": ["caixa", "caixote", "caixa de madeira", "engradado"],
+      "height": 1.0, "mass": 45, "tags": ["carregavel", "pesado", "inflamavel"] },
+    { "id": "trampolim", "displayName": "Trampolim", "words": ["trampolim", "cama elástica", "pula-pula"],
+      "height": 0.8, "mass": 30, "anchored": true, "tags": ["elastico"] },
+    { "id": "cogumelo", "displayName": "Cogumelo", "words": ["cogumelo", "fungo", "champignon"],
+      "height": 1.3, "mass": 10, "anchored": true, "tags": ["elastico"] },
+    { "id": "ponte", "displayName": "Ponte", "words": ["ponte", "pontezinha", "passarela", "pinguela"],
+      "height": 1.0, "length": 10.0, "mass": 100, "anchored": true, "yaw": 180, "tags": ["ponte", "inflamavel"] },
+    { "id": "balao", "displayName": "Balão", "words": ["balão", "balão de ar quente", "dirigível"],
+      "height": 3.6, "mass": 50, "anchored": true, "yaw": 180, "tags": ["flutua"] },
+
+    { "id": "maca", "displayName": "Maçã", "words": ["maçã", "fruta"],
+      "height": 0.4, "mass": 0.5, "tags": ["carregavel", "comida"], "food": "fruta" },
+    { "id": "bolo", "displayName": "Bolo", "words": ["bolo", "torta", "doce"],
+      "height": 0.5, "mass": 1, "tags": ["carregavel", "comida"], "food": "doce" },
+    { "id": "carne", "displayName": "Carne", "words": ["carne", "coxa", "coxinha", "presunto", "osso"],
+      "height": 0.55, "mass": 1, "tags": ["carregavel", "comida"], "food": "carne" },
+    { "id": "queijo", "displayName": "Queijo", "words": ["queijo"],
+      "height": 0.4, "mass": 1, "tags": ["carregavel", "comida"], "food": "queijo" },
+
+    { "id": "extintor", "displayName": "Extintor", "words": ["extintor", "extintor de incêndio"],
+      "height": 0.9, "mass": 8, "tags": ["carregavel", "apaga_fogo"] },
+    { "id": "gelo", "displayName": "Gelo", "words": ["gelo", "cubo de gelo", "bloco de gelo"],
+      "height": 0.8, "mass": 40, "tags": ["carregavel", "apaga_fogo", "pesado"] },
+    { "id": "pedra", "displayName": "Pedra", "words": ["pedra", "rocha", "pedregulho"],
+      "height": 0.9, "mass": 60, "tags": ["carregavel", "pesado"] },
+    { "id": "bigorna", "displayName": "Bigorna", "words": ["bigorna"],
+      "height": 0.7, "mass": 250, "tags": ["pesado"] },
+    { "id": "chave", "displayName": "Chave", "words": ["chave", "chave dourada", "chave de ouro"],
+      "height": 0.6, "mass": 0.5, "tags": ["carregavel", "chave"] },
+    { "id": "bomba", "displayName": "Bomba", "words": ["bomba", "explosivo", "dinamite"],
+      "height": 0.6, "mass": 3, "tags": ["carregavel", "explosivo"] },
+    { "id": "machado", "displayName": "Machado", "words": ["machado", "machadinha"],
+      "height": 1.0, "mass": 3, "tags": ["carregavel", "corta"] },
+    { "id": "fogueira", "displayName": "Fogueira", "words": ["fogueira", "fogo", "chama", "lareira"],
+      "height": 1.0, "mass": 30, "anchored": true, "tags": ["fogo"] },
+
+    { "id": "cachorro", "displayName": "Cachorro", "words": ["cachorro", "cão", "cachorrinho", "cadela", "vira-lata"],
+      "height": 0.9, "mass": 25, "tags": ["animal"], "eats": "carne" },
+    { "id": "passaro", "displayName": "Pássaro", "words": ["pássaro", "passarinho", "ave"],
+      "height": 0.35, "mass": 0.3, "tags": ["animal", "voa"], "eats": "fruta" },
+
+    { "id": "portao", "displayName": "Portão", "spawnable": false,
+      "height": 3.6, "mass": 500, "anchored": true, "yaw": 180, "tags": [] },
+    { "id": "muro_rachado", "displayName": "Muro rachado", "spawnable": false,
+      "height": 3.6, "mass": 500, "anchored": true, "yaw": 180, "tags": ["quebravel"] },
+    { "id": "estrela", "displayName": "Estrela", "spawnable": false,
+      "height": 0.9, "mass": 1, "anchored": true, "yaw": 180, "tags": [] }
   ]
 }

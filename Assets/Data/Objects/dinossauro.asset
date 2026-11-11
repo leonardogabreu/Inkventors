@@ -21,7 +21,14 @@ MonoBehaviour:
   - tiranossauro rex
   - t-rex
   - rex
+  spawnable: 1
   height: 1.8
+  length: 0
   mass: 300
   anchored: 0
+  yaw: 155
+  tags:
+  - animal
+  food: 
+  eats: carne
   prefab: {fileID: 3265021231088185638, guid: dc4d649b9bfdcdbd79c942749b97940a, type: 3}

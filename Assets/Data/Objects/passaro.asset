@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ffc50fa43d95fe19e19fef408d5d0d, type: 3}
+  m_Name: passaro
+  m_EditorClassIdentifier: Inkventors.Runtime::Inkventors.Words.ObjectDefinition
+  id: passaro
+  displayName: "P\xE1ssaro"
+  words:
+  - "p\xE1ssaro"
+  - passarinho
+  - ave
+  spawnable: 1
+  height: 0.35
+  length: 0
+  mass: 0.3
+  anchored: 0
+  yaw: 155
+  tags:
+  - animal
+  - voa
+  food: 
+  eats: fruta
+  prefab: {fileID: 594997492958145072, guid: 61ed4ce049263cd0790e31012d7b8c19, type: 3}

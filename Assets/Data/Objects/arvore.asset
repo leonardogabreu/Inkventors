@@ -18,7 +18,15 @@ MonoBehaviour:
   - "\xE1rvore"
   - macieira
   - "p\xE9 de ma\xE7\xE3"
+  spawnable: 1
   height: 3.2
+  length: 0
   mass: 500
   anchored: 1
+  yaw: 155
+  tags:
+  - inflamavel
+  - cortavel
+  food: 
+  eats: 
   prefab: {fileID: 2856817424691621419, guid: 093b76ea8cbe50614b3e442c9e12be5a, type: 3}

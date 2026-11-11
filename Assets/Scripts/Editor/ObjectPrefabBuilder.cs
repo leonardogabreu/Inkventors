@@ -104,12 +104,32 @@ namespace Inkventors.EditorTools
                         AssetDatabase.CreateAsset(mat, matPath);
                     }
                     mat.shader = shader;
-                    mat.SetTexture("_BaseMap", FindBaseColorTexture(mats[i]));
+                    mat.SetTexture("_BaseMap", LoadSizedTexture($"{ObjectsRoot}/{word}/{word}_base_color.png") ?? FindBaseColorTexture(mats[i]));
                     EditorUtility.SetDirty(mat);
                     mats[i] = mat;
                 }
                 renderer.sharedMaterials = mats;
             }
+        }
+
+        public const int MaxTextureSize = 1024;
+
+        /// <summary>
+        /// Loads a loose texture with game-friendly import settings (capped size, compressed).
+        /// Using it instead of the GLB's embedded 2K texture keeps builds small.
+        /// </summary>
+        public static Texture2D LoadSizedTexture(string path)
+        {
+            if (!File.Exists(path)) return null;
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer &&
+                (importer.maxTextureSize != MaxTextureSize || importer.textureCompression != TextureImporterCompression.Compressed))
+            {
+                importer.maxTextureSize = MaxTextureSize;
+                importer.textureCompression = TextureImporterCompression.Compressed;
+                importer.mipmapEnabled = true;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         static Texture FindBaseColorTexture(Material source)

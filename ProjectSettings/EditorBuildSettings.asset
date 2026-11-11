@@ -6,11 +6,26 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Prototype.unity
-    guid: 611195733a78147dba9682d726f4da3f
+    path: Assets/Scenes/Levels/Fase01_PrimeirosTracos.unity
+    guid: f1b32febab1ea5d1fabb9f2aad94be64
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/Levels/Fase02_FazendeiraFaminta.unity
+    guid: be330d93223dd133bafbe7ebbb6b7699
+  - enabled: 1
+    path: Assets/Scenes/Levels/Fase03_FogoNoTunel.unity
+    guid: ef6385820c21b57bd8c85b7d72bf9cfc
+  - enabled: 1
+    path: Assets/Scenes/Levels/Fase04_OVao.unity
+    guid: 588380723a9e667f5b508a8864008a5d
+  - enabled: 1
+    path: Assets/Scenes/Levels/Fase05_OPortao.unity
+    guid: ea661688ccb8ac94a89e4989b424e782
+  - enabled: 1
+    path: Assets/Scenes/Levels/Fase06_OGuardiao.unity
+    guid: e78a1db8b11dd16f99f34a3bc051deec
+  - enabled: 1
+    path: Assets/Scenes/Levels/Laboratorio.unity
+    guid: d68d63a469f45848496394b8fab7a0b3
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

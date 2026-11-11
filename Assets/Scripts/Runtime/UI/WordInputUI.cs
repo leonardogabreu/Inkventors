@@ -35,7 +35,7 @@ namespace Inkventors.UI
             root.style.justifyContent = Justify.SpaceBetween;
             root.pickingMode = PickingMode.Ignore;
 
-            var help = new Label("A/D ou ←/→: andar   ·   Espaço: pular   ·   Enter: escrever   ·   Delete: apagar objetos");
+            var help = new Label("A/D: andar   ·   Espaço: pular   ·   W/S: subir escada   ·   E: pegar/soltar/entregar/montar   ·   Enter: escrever   ·   Delete: apagar objetos");
             help.style.color = new Color(0.25f, 0.27f, 0.3f);
             help.style.fontSize = 16;
             help.style.marginLeft = 24;
@@ -123,7 +123,7 @@ namespace Inkventors.UI
         void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard != null && !typing && !submittedThisFrame)
+            if (keyboard != null && !typing && !submittedThisFrame && !LevelManager.LevelComplete)
             {
                 if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
                     OpenField();

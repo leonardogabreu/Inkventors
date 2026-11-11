@@ -25,9 +25,15 @@ namespace Inkventors.EditorTools
             public string id;
             public string displayName;
             public string[] words;
+            public bool spawnable = true;
             public float height = 1f;
+            public float length;
             public float mass = 10f;
             public bool anchored;
+            public float yaw = 155f;
+            public string[] tags;
+            public string food;
+            public string eats;
         }
 
         [MenuItem("Inkventors/Rebuild Objects (prefabs + catalog)")]
@@ -61,10 +67,16 @@ namespace Inkventors.EditorTools
                 }
                 def.id = entry.id;
                 def.displayName = entry.displayName;
-                def.words = entry.words;
+                def.words = entry.words ?? Array.Empty<string>();
+                def.spawnable = entry.spawnable;
                 def.height = entry.height;
+                def.length = entry.length;
                 def.mass = entry.mass;
                 def.anchored = entry.anchored;
+                def.yaw = entry.yaw;
+                def.tags = entry.tags ?? Array.Empty<string>();
+                def.food = entry.food;
+                def.eats = entry.eats;
                 def.prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{ObjectPrefabBuilder.PrefabsRoot}/{entry.id}.prefab");
                 if (def.prefab == null)
                     Debug.LogWarning($"[Inkventors] No prefab for '{entry.id}' yet; it will not be spawnable.");

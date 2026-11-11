@@ -1,0 +1,67 @@
+# Inkventors — Design do jogo
+
+O jogador escreve um substantivo em português e o objeto aparece no mundo. As fases são resolvidas
+criando objetos: ajudando NPCs com pedidos (quests) e superando desafios do cenário. Quase toda fase
+aceita mais de uma solução.
+
+## Controles
+| Tecla | Ação |
+|---|---|
+| A/D ou ←/→ | andar |
+| Espaço | pular |
+| W/↑ (perto de escada) | subir |
+| E | pegar / soltar / entregar ao NPC / subir e descer de montarias |
+| Enter | escrever uma palavra |
+| Delete | apagar objetos criados |
+
+## Mecânicas (propriedades dos objetos)
+Cada objeto do catálogo (`ArtSource/ObjectCatalog.json`) recebe propriedades. O comportamento vem
+delas, não do objeto em si, então uma propriedade nova vale para todos os objetos que a tiverem.
+
+| Propriedade | Efeito | Exemplos |
+|---|---|---|
+| `carregavel` | o jogador pega com E, carrega e solta/entrega | maçã, chave, pedra, extintor |
+| `comida` (+ tipo: fruta, carne, doce, queijo) | NPCs com fome aceitam; animais vão até ela | maçã, carne, bolo, queijo |
+| `escalavel` | o jogador sobe com W | escada |
+| `elastico` | lança quem pula em cima | trampolim, cogumelo |
+| `pesado` | aciona placas de pressão, cai rápido | pedra, bigorna, caixa |
+| `ponte` | aparece deitada, ligando as duas bordas de um vão | ponte |
+| `apaga_fogo` | apaga fogo ao encostar | gota d'água, extintor, gelo |
+| `inflamavel` / `fogo` | fogo queima o que é inflamável | caixa, árvore / fogueira |
+| `chave` | abre portas trancadas | chave |
+| `explosivo` | explode depois de alguns segundos e quebra muros rachados | bomba |
+| `corta` | corta troncos e árvores | machado |
+| `flutua` | montaria: E para entrar no cesto; sobe sozinho e depois o jogador guia com A/D e W/S (base para futuras montarias e veículos) | balão |
+| `animal` | anda sozinho e vai até comida do tipo que gosta | cachorro, pássaro, dinossauro |
+
+## Fases iniciais
+| # | Nome | Desafio | Soluções possíveis | Ensina |
+|---|---|---|---|---|
+| 1 | Primeiros traços | estrela no alto de uma plataforma | escada, caixa, trampolim, cogumelo, dinossauro | escrever e criar |
+| 2 | A fazendeira faminta | NPC pede algo para comer | maçã, bolo, carne, queijo | pegar e entregar ao NPC |
+| 3 | Fogo na trilha | fogueira bloqueia o caminho | água, extintor, gelo | apagar fogo |
+| 4 | O vão | buraco largo no chão | ponte, trampolim, balão | travessia |
+| 5 | O portão | portão trancado com muro rachado ao lado | chave; pedra/bigorna/caixa na placa de pressão; bomba no muro | várias soluções |
+| 6 | O guardião | cachorro bravo bloqueia a passagem | carne (o cachorro vai comer longe do caminho) | atrair animais |
+
+Cada fase termina ao pegar a estrela. Uma tela de fases mostra as concluídas.
+
+## Primeira leva de palavras (onda 1)
+**Já existem:** dinossauro, árvore, gota d'água.
+
+**Objetos que o jogador pode escrever (20):** escada, caixa, trampolim, cogumelo, ponte, balão, maçã, bolo,
+carne, queijo, extintor, gelo, pedra, bigorna, chave, bomba, machado, cachorro, pássaro, fogueira (também "fogo").
+
+**Peças das fases (3):** portão trancado, muro rachado, estrela.
+
+**Personagens:** protagonista (com esqueleto e animações de parado, andar, correr e pular) e a fazendeira (NPC).
+
+## Ondas seguintes (ideias)
+corda, lanterna, alavanca, pá, asas, paraquedas, ímã, ventilador, bateria, carrinho de mão, bicicleta,
+barco, prancha de surf, peixe, cavalo, fantasma, monstro, abelha, espada, escudo, arco e flecha, baú,
+espelho, cama, teia de aranha, planta carnívora.
+
+Ficam para depois porque precisam de sistemas maiores: montaria (cavalo, bicicleta), água com
+flutuação (barco, prancha, peixe), feixes de luz (lanterna, espelho), circuitos (bateria, alavanca),
+inimigos com IA (fantasma, monstro) e equipamentos no corpo do jogador (asas, paraquedas).
+"Fogo", "vento" e "eletricidade" viram efeitos ou objetos concretos (fogueira, ventilador, bateria).

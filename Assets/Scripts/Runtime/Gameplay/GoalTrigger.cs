@@ -1,16 +1,14 @@
-using Inkventors.UI;
+using System;
+using Inkventors.Objects;
 using UnityEngine;
 
 namespace Inkventors.Gameplay
 {
-    /// <summary>Level objective: the player reaching this trigger completes the level.</summary>
+    /// <summary>The level's star: touching it completes the level.</summary>
     [RequireComponent(typeof(Collider))]
     public class GoalTrigger : MonoBehaviour
     {
-        public WordInputUI ui;
-        public string message = "Você conseguiu!";
         public float spinSpeed = 90f;
-
         bool reached;
 
         void Update() => transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
@@ -19,7 +17,9 @@ namespace Inkventors.Gameplay
         {
             if (reached || other.GetComponentInParent<PlayerController>() == null) return;
             reached = true;
-            if (ui != null) ui.ShowFeedback(message);
+            Effects.Sparkle(transform.position);
+            Effects.Sparkle(transform.position + Vector3.up * 0.5f);
+            LevelManager.Instance?.Complete();
             gameObject.SetActive(false);
         }
     }

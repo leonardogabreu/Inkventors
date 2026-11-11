@@ -1,85 +1,282 @@
+using Inkventors.Objects;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Inkventors.Gameplay
 {
     /// <summary>
-    /// Side-scrolling movement on the z = 0 plane: walk with A/D or arrows, jump with Space.
-    /// The pivot is at the feet. Input is ignored while the player is typing a word.
+    /// Side-scrolling movement on the z = 0 plane: walk with A/D or arrows, jump with Space,
+    /// climb ladders with W/S. The pivot is at the feet. Input is ignored while typing a word.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class PlayerController : MonoBehaviour, IFacing
     {
+        public static PlayerController Instance { get; private set; }
+
         public float moveSpeed = 5f;
+        public float carrySpeed = 3.2f;
         public float acceleration = 40f;
         public float jumpSpeed = 7.5f;
+        public float climbSpeed = 3f;
         public float groundCheckRadius = 0.3f;
 
         [Tooltip("Turned to face the walking direction.")]
         public Transform visual;
+
+        [Tooltip("Optional; receives Speed, Grounded, Climbing and VerticalSpeed.")]
+        public Animator animator;
 
         public float FacingSign { get; private set; } = 1f;
 
         /// <summary>Set by the word input so typing does not move the player.</summary>
         public bool InputBlocked { get; set; }
 
+        /// <summary>Set while carrying something, to walk a little slower.</summary>
+        public bool Carrying { get; set; }
+
+        public bool Grounded { get; private set; }
+        public bool Climbing { get; private set; }
+        public IMovingPlatform Platform { get; private set; }
+
+        /// <summary>What the player is riding, or null.</summary>
+        public IMountable Mount { get; private set; }
+        public bool Riding => Mount != null;
+
         Rigidbody body;
         Collider[] ownColliders;
-        readonly Collider[] overlap = new Collider[8];
+        readonly Collider[] overlap = new Collider[12];
         bool jumpQueued;
+        float controlLockUntil;
+        int ladderContacts;
+
+        static readonly int SpeedHash = Animator.StringToHash("Speed");
+        static readonly int GroundedHash = Animator.StringToHash("Grounded");
+        static readonly int ClimbingHash = Animator.StringToHash("Climbing");
+        static readonly int VerticalHash = Animator.StringToHash("VerticalSpeed");
 
         void Awake()
         {
+            Instance = this;
             body = GetComponent<Rigidbody>();
             body.constraints = RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             ownColliders = GetComponentsInChildren<Collider>();
+            if (animator == null) animator = GetComponentInChildren<Animator>();
         }
 
         void Update()
         {
             var keyboard = Keyboard.current;
             if (InputBlocked || keyboard == null) return;
-            if (keyboard.spaceKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
-                jumpQueued = true;
+            if (keyboard.spaceKey.wasPressedThisFrame) jumpQueued = true;
         }
 
         void FixedUpdate()
         {
-            float input = ReadHorizontal();
-            if (Mathf.Abs(input) > 0.01f) FacingSign = Mathf.Sign(input);
+            Vector2 input = ReadInput();
+            if (Time.time < controlLockUntil) input = Vector2.zero;
+            if (Mathf.Abs(input.x) > 0.01f) FacingSign = Mathf.Sign(input.x);
+
+            if (Riding)
+            {
+                Ride(input);
+                return;
+            }
+
+            UpdateGround();
+            UpdateClimbing(input);
 
             var velocity = body.linearVelocity;
-            velocity.x = Mathf.MoveTowards(velocity.x, input * moveSpeed, acceleration * Time.fixedDeltaTime);
-            if (jumpQueued && IsGrounded()) velocity.y = jumpSpeed;
+            if (Climbing)
+            {
+                velocity = new Vector3(input.x * climbSpeed * 0.8f, input.y * climbSpeed, 0f);
+                if (jumpQueued) { Climbing = false; velocity.y = jumpSpeed * 0.8f; }
+            }
+            else if (Time.time >= controlLockUntil)
+            {
+                float target = input.x * (Carrying ? carrySpeed : moveSpeed);
+                float platformX = Platform != null ? Platform.Velocity.x : 0f;
+                velocity.x = Mathf.MoveTowards(velocity.x, target + platformX, acceleration * Time.fixedDeltaTime);
+                if (Platform != null && velocity.y < Platform.Velocity.y) velocity.y = Platform.Velocity.y;
+                if (jumpQueued && Grounded) velocity.y = jumpSpeed;
+            }
             jumpQueued = false;
+            body.useGravity = !Climbing;
             body.linearVelocity = velocity;
 
-            if (visual != null)
-            {
-                var target = Quaternion.Euler(0, FacingSign > 0 ? 90f : -90f, 0);
-                visual.localRotation = Quaternion.Slerp(visual.localRotation, target, 15f * Time.fixedDeltaTime);
-            }
+            TurnVisual();
+            UpdateAnimator(velocity);
         }
 
-        float ReadHorizontal()
+        void TurnVisual()
+        {
+            if (visual == null) return;
+            float yaw = Climbing ? 0f : (FacingSign > 0 ? 90f : -90f);
+            visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.Euler(0, yaw, 0), 15f * Time.fixedDeltaTime);
+        }
+
+        void Ride(Vector2 input)
+        {
+            // The mount was destroyed (erased, burned): fall from where we are.
+            if (Mount is Object alive && alive == null)
+            {
+                Mount = null;
+                body.isKinematic = false;
+                return;
+            }
+            Grounded = true;
+            Platform = null;
+            Mount.Drive(input);
+            body.MovePosition(Mount.SeatPosition);
+            if (jumpQueued) GetOff();
+            jumpQueued = false;
+            TurnVisual();
+            UpdateAnimator(Vector3.zero);
+        }
+
+        /// <summary>Boards a mount: the player stops using physics and follows its seat.</summary>
+        public void GetOn(IMountable mount)
+        {
+            if (mount == null || Riding) return;
+            Climbing = false;
+            body.linearVelocity = Vector3.zero;
+            body.isKinematic = true;
+            Mount = mount;
+            mount.OnMounted(this);
+        }
+
+        /// <summary>Gets off the mount with a small hop toward the facing side.</summary>
+        public void GetOff(bool hop = true)
+        {
+            if (!Riding) return;
+            var mount = Mount;
+            Mount = null;
+            body.isKinematic = false;
+            var exit = mount.ExitPosition(FacingSign);
+            body.position = exit;
+            transform.position = exit;
+            body.linearVelocity = hop ? new Vector3(FacingSign * 2.5f, 4f, 0f) : Vector3.zero;
+            if (hop) controlLockUntil = Time.time + 0.25f;
+            mount.OnDismounted(this);
+        }
+
+        /// <summary>Throws the player upward (trampolines, mushrooms).</summary>
+        public void Launch(float upwardSpeed)
+        {
+            if (Riding) return;
+            Climbing = false;
+            var v = body.linearVelocity;
+            v.y = upwardSpeed;
+            body.linearVelocity = v;
+        }
+
+        /// <summary>Pushes the player away and briefly takes control (fire, guard dogs, explosions).</summary>
+        public void Knockback(Vector3 direction, float strength)
+        {
+            if (Riding) return;
+            Climbing = false;
+            body.linearVelocity = new Vector3(direction.x, Mathf.Max(direction.y, 0.3f), 0f) * strength;
+            controlLockUntil = Time.time + 0.35f;
+        }
+
+        /// <summary>Moves the player back to a point (respawn), clearing momentum.</summary>
+        public void Teleport(Vector3 position)
+        {
+            if (Riding) GetOff(false);
+            Climbing = false;
+            body.position = position;
+            transform.position = position;
+            body.linearVelocity = Vector3.zero;
+        }
+
+        Vector2 ReadInput()
         {
             var keyboard = Keyboard.current;
-            if (InputBlocked || keyboard == null) return 0f;
-            float value = 0f;
-            if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) value -= 1f;
-            if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) value += 1f;
+            if (InputBlocked || keyboard == null) return Vector2.zero;
+            var value = Vector2.zero;
+            if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) value.x -= 1f;
+            if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) value.x += 1f;
+            if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) value.y += 1f;
+            if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) value.y -= 1f;
             return value;
         }
 
-        bool IsGrounded()
+        void UpdateGround()
         {
+            Grounded = false;
+            Platform = null;
             var center = transform.position + Vector3.up * (groundCheckRadius * 0.5f);
             int count = Physics.OverlapSphereNonAlloc(center, groundCheckRadius, overlap, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
-                if (System.Array.IndexOf(ownColliders, overlap[i]) < 0)
-                    return true;
-            return false;
+            {
+                if (System.Array.IndexOf(ownColliders, overlap[i]) >= 0) continue;
+                Grounded = true;
+                Platform ??= overlap[i].GetComponentInParent<IMovingPlatform>();
+            }
         }
+
+        void UpdateClimbing(Vector2 input)
+        {
+            if (ladderContacts <= 0) { Climbing = false; return; }
+            if (!Climbing && Mathf.Abs(input.y) > 0.1f && !(Grounded && input.y < 0)) Climbing = true;
+            if (Climbing && Grounded && input.y < 0) Climbing = false;
+        }
+
+        void OnTriggerEnter(Collider other)
+        {
+            if (other.GetComponentInParent<Climbable>() != null) ladderContacts++;
+        }
+
+        void OnTriggerExit(Collider other)
+        {
+            if (other.GetComponentInParent<Climbable>() == null) return;
+            ladderContacts = Mathf.Max(0, ladderContacts - 1);
+            if (ladderContacts == 0 && Climbing)
+            {
+                Climbing = false;
+                // Leaving the top of a ladder: hop toward the side that has a ledge to stand on.
+                if (body.linearVelocity.y > 0.1f)
+                {
+                    float side = LedgeSide();
+                    body.linearVelocity = new Vector3(side * 3.5f, 4.5f, 0f);
+                    if (side != 0f) controlLockUntil = Time.time + 0.3f;
+                }
+            }
+        }
+
+        float LedgeSide()
+        {
+            foreach (float side in new[] { FacingSign, -FacingSign })
+            {
+                var from = transform.position + new Vector3(side * 1.1f, 0.6f, 0f);
+                if (Physics.Raycast(from, Vector3.down, out var hit, 1.6f, ~0, QueryTriggerInteraction.Ignore) &&
+                    System.Array.IndexOf(ownColliders, hit.collider) < 0)
+                    return side;
+            }
+            return 0f;
+        }
+
+        void UpdateAnimator(Vector3 velocity)
+        {
+            if (animator == null || animator.runtimeAnimatorController == null) return;
+            float platformX = Platform != null ? Platform.Velocity.x : 0f;
+            animator.SetFloat(SpeedHash, Mathf.Abs(velocity.x - platformX));
+            animator.SetBool(GroundedHash, Grounded || Climbing);
+            animator.SetBool(ClimbingHash, Climbing);
+            animator.SetFloat(VerticalHash, Climbing ? Mathf.Abs(velocity.y) : velocity.y);
+        }
+    }
+
+    /// <summary>Something the player can stand on that moves (balloon basket).</summary>
+    public interface IMovingPlatform
+    {
+        Vector3 Velocity { get; }
+    }
+
+    /// <summary>Short gameplay messages shown by the HUD.</summary>
+    public static class GameMessages
+    {
+        public static event System.Action<string, float> Shown;
+        public static void Show(string message, float seconds = 2.8f) => Shown?.Invoke(message, seconds);
     }
 }

@@ -11,6 +11,8 @@ namespace Inkventors.Words
 
         Dictionary<string, ObjectDefinition> index;
 
+        public ObjectDefinition Get(string id) => objects.Find(d => d != null && d.id == id);
+
         public bool TryFind(string typed, out ObjectDefinition definition)
         {
             if (index == null) BuildIndex();
@@ -26,7 +28,7 @@ namespace Inkventors.Words
             index = new Dictionary<string, ObjectDefinition>();
             foreach (var def in objects)
             {
-                if (def == null) continue;
+                if (def == null || !def.spawnable) continue;
                 Add(def.id, def);
                 Add(def.displayName, def);
                 if (def.words == null) continue;

@@ -13,7 +13,7 @@ namespace Inkventors.EditorTools
     public static class ObjectCatalogSync
     {
         const string CatalogPath = "ArtSource/ObjectCatalog.json";
-        const string DefinitionsDir = "Assets/Data/Objects";
+        public const string DefinitionsDir = "Assets/Data/Objects";
         public const string LibraryPath = "Assets/Data/ObjectLibrary.asset";
 
         [Serializable]

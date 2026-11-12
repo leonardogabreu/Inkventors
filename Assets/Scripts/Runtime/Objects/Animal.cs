@@ -21,6 +21,8 @@ namespace Inkventors.Objects
         ObjectTraits traits;
         Rigidbody body;
         Transform model;
+        Animator animator;
+        ProceduralGait gait;
         Vector3 home;
         ObjectTraits target;
         float wanderTarget;
@@ -35,9 +37,13 @@ namespace Inkventors.Objects
             traits = GetComponent<ObjectTraits>();
             body = GetComponent<Rigidbody>();
             model = transform.Find("Model");
+            animator = GetComponentInChildren<Animator>();
+            if (animator != null && animator.runtimeAnimatorController == null) animator = null;
+            gait = GetComponentInChildren<ProceduralGait>();
             home = transform.position;
             flies = traits != null && traits.HasTag("voa");
             if (flies) home += Vector3.up * 2f;
+            if (gait != null) gait.Flying = flies;
             PickWanderTarget();
         }
 
@@ -89,7 +95,7 @@ namespace Inkventors.Objects
             body.linearVelocity = v;
             if (Mathf.Abs(vx) > 0.05f) facing = Mathf.Sign(vx);
 
-            AnimateModel(Mathf.Abs(vx) > 0.05f);
+            AnimateModel(vx);
             GuardPath();
         }
 
@@ -111,6 +117,10 @@ namespace Inkventors.Objects
             if (best != null && best != target)
             {
                 target = best;
+                // Walk into the food instead of pushing it ahead (a long bear never reached it).
+                foreach (var mine in GetComponentsInChildren<Collider>())
+                    foreach (var theirs in best.GetComponentsInChildren<Collider>())
+                        Physics.IgnoreCollision(mine, theirs, true);
                 state = State.Seek;
                 if (guardian) GameMessages.Show($"{traits.DisplayName} sentiu o cheiro de {best.DisplayName.ToLowerInvariant()}!");
             }
@@ -160,15 +170,36 @@ namespace Inkventors.Objects
 
         void PickWanderTarget() => wanderTarget = home.x + Random.Range(-wanderRange, wanderRange);
 
-        void AnimateModel(bool moving)
+        // Held by the placer: stop walking in the air.
+        void OnDisable()
         {
-            // Turn toward the walking direction, three-quarters to the camera; hop while moving.
+            if (animator != null) animator.SetBool("Moving", false);
+            if (gait != null) gait.Speed = 0f;
+        }
+
+        void AnimateModel(float vx)
+        {
+            // Turn toward the walking direction, three-quarters to the camera.
+            bool moving = Mathf.Abs(vx) > 0.05f;
             float yaw = facing > 0 ? 125f : 235f;
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, yaw, 0), 10f * Time.fixedDeltaTime);
+            if (animator != null)
+            {
+                // Rigged: the walk clip, played faster when running to food.
+                animator.SetBool("Moving", moving);
+                animator.speed = moving ? Mathf.Clamp(Mathf.Abs(vx) / (speed * 0.5f), 0.8f, 1.6f) : 1f;
+            }
+            if (gait != null)
+            {
+                // Rigged without clips: legs, tail and jaw moved in code.
+                gait.Speed = Mathf.Abs(vx);
+                gait.Eating = state == State.Eat;
+            }
             if (model == null) return;
+            // Unrigged animals hop while moving; all of them bob while eating.
             var p = model.localPosition;
             float hop = state == State.Eat ? Mathf.Abs(Mathf.Sin(Time.time * 12f)) * 0.04f
-                      : moving ? Mathf.Abs(Mathf.Sin(Time.time * 10f)) * 0.08f : 0f;
+                      : moving && animator == null && gait == null ? Mathf.Abs(Mathf.Sin(Time.time * 10f)) * 0.08f : 0f;
             model.localPosition = new Vector3(p.x, Mathf.Lerp(p.y, BaseY + hop, 0.5f), p.z);
         }
 

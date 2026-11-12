@@ -67,19 +67,31 @@ namespace Inkventors.Objects
             var bounds = new Bounds();
             foreach (var filter in GetComponentsInChildren<MeshFilter>())
             {
-                var mesh = filter.sharedMesh;
-                if (mesh == null) continue;
-                var b = mesh.bounds;
-                var toLocal = transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
-                for (int i = 0; i < 8; i++)
-                {
-                    var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-                    var p = toLocal.MultiplyPoint3x4(corner);
-                    if (!any) { bounds = new Bounds(p, Vector3.zero); any = true; }
-                    else bounds.Encapsulate(p);
-                }
+                if (filter.sharedMesh != null)
+                    Encapsulate(ref bounds, ref any, filter.sharedMesh.bounds, transform.worldToLocalMatrix * filter.transform.localToWorldMatrix);
+            }
+            // Rigged animals: the current pose (the renderer's own box is loose).
+            foreach (var skinned in GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                bakedPose ??= new Mesh();
+                skinned.BakeMesh(bakedPose, true);
+                bakedPose.RecalculateBounds();
+                Encapsulate(ref bounds, ref any, bakedPose.bounds, transform.worldToLocalMatrix * skinned.transform.localToWorldMatrix);
             }
             return bounds;
+        }
+
+        static Mesh bakedPose;
+
+        static void Encapsulate(ref Bounds bounds, ref bool any, Bounds b, Matrix4x4 toLocal)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                var p = toLocal.MultiplyPoint3x4(corner);
+                if (!any) { bounds = new Bounds(p, Vector3.zero); any = true; }
+                else bounds.Encapsulate(p);
+            }
         }
 
         /// <summary>

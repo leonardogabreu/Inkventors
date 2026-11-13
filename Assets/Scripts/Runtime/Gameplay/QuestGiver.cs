@@ -57,6 +57,8 @@ namespace Inkventors.Gameplay
         public bool Wants(ObjectTraits item) =>
             !Completed && item != null && ((!string.IsNullOrEmpty(wantedTag) && item.HasTag(wantedTag)) || Array.IndexOf(wantedIds, item.Id) >= 0);
 
+        public string GiveLabel(ObjectTraits item) => $"Entregar {item.DisplayName.ToLowerInvariant()}";
+
         public void Receive(ObjectTraits item)
         {
             Completed = true;

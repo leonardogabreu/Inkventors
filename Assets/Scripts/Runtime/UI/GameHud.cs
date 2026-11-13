@@ -1,13 +1,15 @@
 using System.Collections.Generic;
 using Inkventors.Gameplay;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Inkventors.UI
 {
     /// <summary>
-    /// Level title and objective, gameplay messages, the click prompt, NPC speech bubbles, the red X
-    /// over an object that can't be placed and the level-complete panel. Built in code on its own UIDocument.
+    /// Level title and objective, gameplay messages, the name under the cursor, NPC speech bubbles,
+    /// the red X over an object that can't be placed, the object menu and the level-complete panel.
+    /// Built in code on its own UIDocument.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class GameHud : MonoBehaviour
@@ -23,6 +25,12 @@ namespace Inkventors.UI
         readonly Dictionary<QuestGiver, Label> bubbleLabels = new();
         QuestGiver[] npcs = System.Array.Empty<QuestGiver>();
         PlayerHands hands;
+        VisualElement menu, menuButtons;
+        Label menuTitle, menuEmpty;
+        Image menuPicture;
+        RenderTexture snapshot;
+        const float MenuWidth = 240f;
+        static readonly Color PictureBackground = new Color(0.9f, 0.92f, 0.95f);
 
         void OnEnable()
         {
@@ -31,9 +39,18 @@ namespace Inkventors.UI
             root.pickingMode = PickingMode.Ignore;
             Build();
             GameMessages.Shown += AddMessage;
+            ObjectMenu.Changed += ShowMenu;
+            ObjectMenu.Covers = OverMenu;
         }
 
-        void OnDisable() => GameMessages.Shown -= AddMessage;
+        void OnDisable()
+        {
+            GameMessages.Shown -= AddMessage;
+            ObjectMenu.Changed -= ShowMenu;
+            if (ObjectMenu.Covers == OverMenu) ObjectMenu.Covers = null;
+            ObjectMenu.Close();
+            if (snapshot != null) snapshot.Release();
+        }
 
         void Start()
         {
@@ -98,6 +115,8 @@ namespace Inkventors.UI
             restart.style.color = new Color(0.25f, 0.27f, 0.3f);
             root.Add(restart);
 
+            BuildMenu();
+
             completePanel = Layer();
             completePanel.style.backgroundColor = new Color(0.1f, 0.12f, 0.16f, 0.55f);
             completePanel.style.alignItems = Align.Center;
@@ -134,6 +153,7 @@ namespace Inkventors.UI
             prompt.style.display = string.IsNullOrEmpty(promptText) ? DisplayStyle.None : DisplayStyle.Flex;
             UpdateBubbles();
             UpdateBlockedMark(placer);
+            UpdateMenu();
 
             bool complete = LevelManager.LevelComplete;
             completePanel.style.display = complete ? DisplayStyle.Flex : DisplayStyle.None;
@@ -191,6 +211,119 @@ namespace Inkventors.UI
                 label.style.left = p.x - 160;
                 label.style.top = p.y - 70;
             }
+        }
+
+        void BuildMenu()
+        {
+            menu = Card();
+            menu.pickingMode = PickingMode.Position;
+            menu.style.position = Position.Absolute;
+            menu.style.width = MenuWidth;
+            menu.style.paddingTop = 10; menu.style.paddingBottom = 14;
+            menu.style.paddingLeft = 14; menu.style.paddingRight = 14;
+            menu.style.alignItems = Align.Stretch;
+            Border(menu, Ink, 2);
+            menu.style.display = DisplayStyle.None;
+
+            var header = new VisualElement();
+            header.style.flexDirection = FlexDirection.Row;
+            header.style.alignItems = Align.Center;
+            header.style.justifyContent = Justify.SpaceBetween;
+            menuTitle = Text(21, true);
+            header.Add(menuTitle);
+            var close = new Button(ObjectMenu.Close) { text = "X" };
+            close.style.width = 30; close.style.height = 30;
+            close.style.fontSize = 16;
+            close.style.unityFontStyleAndWeight = FontStyle.Bold;
+            close.style.color = Ink;
+            close.style.backgroundColor = new Color(0f, 0f, 0f, 0.06f);
+            Border(close, Color.clear, 0);
+            Round(close, 15);
+            close.style.marginRight = -4;
+            header.Add(close);
+            menu.Add(header);
+
+            menuPicture = new Image { scaleMode = ScaleMode.ScaleToFit };
+            menuPicture.style.height = 170;
+            menuPicture.style.marginTop = 8; menuPicture.style.marginBottom = 10;
+            menuPicture.style.backgroundColor = PictureBackground;
+            Round(menuPicture, 10);
+            menuPicture.style.overflow = Overflow.Hidden;
+            menu.Add(menuPicture);
+
+            menuButtons = new VisualElement();
+            menu.Add(menuButtons);
+            menuEmpty = Text(15, false);
+            menuEmpty.text = "Nada para fazer com isso ainda.";
+            menuEmpty.style.whiteSpace = WhiteSpace.Normal;
+            menuEmpty.style.color = new Color(0.4f, 0.42f, 0.46f);
+            menuEmpty.style.unityTextAlign = TextAnchor.MiddleCenter;
+            menu.Add(menuEmpty);
+            root.Add(menu);
+        }
+
+        /// <summary>Fills the menu for the object just clicked (or hides it).</summary>
+        void ShowMenu()
+        {
+            bool open = ObjectMenu.IsOpen;
+            menu.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!open) return;
+            menuTitle.text = ObjectMenu.Title;
+            snapshot = ObjectSnapshot.Take(ObjectMenu.Subject, 340, PictureBackground, snapshot);
+            menuPicture.image = snapshot;
+            menuPicture.MarkDirtyRepaint();
+
+            menuButtons.Clear();
+            var options = ObjectMenu.Options;
+            for (int i = 0; i < options.Count; i++)
+            {
+                int index = i;
+                var button = new Button(() => ObjectMenu.Choose(index)) { text = options[i].Label };
+                button.style.height = 40;
+                button.style.marginLeft = 0; button.style.marginRight = 0;
+                button.style.marginTop = 0; button.style.marginBottom = 6;
+                button.style.fontSize = 18;
+                button.style.unityFontStyleAndWeight = FontStyle.Bold;
+                button.style.color = Color.white;
+                button.style.backgroundColor = Ink;
+                Border(button, Color.clear, 0);
+                Round(button, 8);
+                menuButtons.Add(button);
+            }
+            menuEmpty.style.display = options.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            UpdateMenu();
+        }
+
+        /// <summary>Keeps the menu beside its object; closes it when the object is gone.</summary>
+        void UpdateMenu()
+        {
+            if (menu.style.display == DisplayStyle.None) return;
+            var keyboard = Keyboard.current;
+            if (!ObjectMenu.IsOpen || LevelManager.LevelComplete || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame))
+            {
+                ObjectMenu.Close();
+                menu.style.display = DisplayStyle.None;
+                return;
+            }
+            var camera = Camera.main;
+            if (camera == null || root.panel == null) return;
+            var bounds = ObjectSnapshot.BoundsOf(ObjectMenu.Subject);
+            var right = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, new Vector3(bounds.max.x, bounds.center.y, bounds.center.z), camera);
+            var left = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, new Vector3(bounds.min.x, bounds.center.y, bounds.center.z), camera);
+            var size = root.layout.size;
+            float height = float.IsNaN(menu.layout.height) ? 360f : menu.layout.height;
+            // Beside the object, on the side with room, kept on screen.
+            float x = right.x + 24f + MenuWidth < size.x ? right.x + 24f : left.x - 24f - MenuWidth;
+            menu.style.left = Mathf.Clamp(x, 12f, Mathf.Max(12f, size.x - MenuWidth - 12f));
+            menu.style.top = Mathf.Clamp(right.y - height * 0.5f, 12f, Mathf.Max(12f, size.y - height - 12f));
+        }
+
+        /// <summary>Whether a screen point (Input System coordinates, origin bottom left) is on the menu.</summary>
+        bool OverMenu(Vector2 screen)
+        {
+            if (menu == null || root.panel == null || menu.style.display == DisplayStyle.None) return false;
+            var point = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
+            return menu.worldBound.Contains(point);
         }
 
         /// <summary>Red X centered on a held object that doesn't fit where it is.</summary>

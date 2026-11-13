@@ -82,6 +82,7 @@ namespace Inkventors.Gameplay
                 else Cancel();
             }
             if (go == null || !go.TryGetComponent(out traits)) return;
+            ObjectMenu.Close();
 
             held = go;
             active = true;
@@ -182,6 +183,16 @@ namespace Inkventors.Gameplay
                 return;
             }
             var screen = mouse.position.ReadValue();
+            if (leftDown && ObjectMenu.IsOpen)
+            {
+                // Presses on the menu are its own; anywhere else close it (and may open another).
+                if (ObjectMenu.Covers != null && ObjectMenu.Covers(screen))
+                {
+                    pressPending = false;
+                    return;
+                }
+                ObjectMenu.Close();
+            }
             if (leftDown)
             {
                 pressPending = true;

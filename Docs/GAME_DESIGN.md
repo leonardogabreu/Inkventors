@@ -10,8 +10,8 @@ aceita mais de uma solução.
 | A/D ou ←/→ | andar |
 | Espaço | pular |
 | W/↑ (perto de escada) | subir |
-| Clique | o personagem vai até o objeto e pega, entrega ao NPC, dá comida a um animal, sobe ou desce de montarias |
-| Clique no personagem | solta o que está carregando |
+| Clique | abre o menu do objeto (foto, nome e botões): carregar, entregar ao NPC, alimentar um animal, subir ou descer de montarias; o X ou um clique fora fecha |
+| Clique no personagem | menu do personagem: soltar o que está carregando |
 | Enter | escrever uma palavra |
 | Mouse | o objeto criado segue o cursor; clique para colocar, Esc ou botão direito desfaz |
 | Segurar e arrastar (botão esquerdo) | mover um objeto já criado; soltar num lugar proibido devolve ele ao lugar de antes |

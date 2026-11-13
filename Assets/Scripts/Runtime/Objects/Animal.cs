@@ -145,6 +145,8 @@ namespace Inkventors.Objects
             item != null && item.definition != null && traits != null && traits.definition != null &&
             !string.IsNullOrEmpty(item.definition.food) && item.definition.food == traits.definition.eats && state != State.Eat;
 
+        public string GiveLabel(ObjectTraits item) => "Alimentar";
+
         /// <summary>Food handed over by the player: eaten on the spot.</summary>
         public void Receive(ObjectTraits item)
         {

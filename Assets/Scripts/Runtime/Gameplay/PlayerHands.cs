@@ -7,9 +7,10 @@ using UnityEngine.InputSystem;
 namespace Inkventors.Gameplay
 {
     /// <summary>
-    /// Clicks on things, like Scribblenauts: the player walks up to what was clicked and picks it
-    /// up, hands the carried object to whoever wants it (NPC, locked gate, a hungry animal),
-    /// gets on or off a mount, or drops what it carries when clicked itself.
+    /// Clicks on things, like Scribblenauts: a click opens the <see cref="ObjectMenu"/> of what was
+    /// clicked. Its buttons make the player walk up to it and carry it, hand over the carried object
+    /// to whoever wants it (NPC, locked gate, hungry animal) or get on a mount; the player's own
+    /// menu drops what it carries.
     /// </summary>
     [RequireComponent(typeof(PlayerController))]
     public class PlayerHands : MonoBehaviour
@@ -22,7 +23,7 @@ namespace Inkventors.Gameplay
 
         public ObjectTraits Held { get; private set; }
 
-        /// <summary>What clicking under the cursor would do right now, for the HUD (null when nothing).</summary>
+        /// <summary>Name of what is under the cursor, for the HUD (null when nothing).</summary>
         public string Prompt { get; private set; }
 
         PlayerController player;
@@ -50,15 +51,16 @@ namespace Inkventors.Gameplay
             UpdatePrompt();
         }
 
-        /// <summary>A click (not a drag) on <paramref name="clicked"/>, or on nothing.</summary>
+        /// <summary>
+        /// A click (not a drag) on <paramref name="clicked"/> opens the menu of what it belongs to,
+        /// with what can be done with it right now.
+        /// </summary>
         public void Click(Collider clicked)
         {
             if (player.InputBlocked || clicked == null) return;
-            var action = ActionFor(clicked, out var target, out _);
-            if (action == null) return;
-            // Getting off and dropping need no walk.
-            if (player.Riding || target == player) action();
-            else WalkTo(target, action);
+            var subject = SubjectOf(clicked);
+            if (subject == null) return;
+            ObjectMenu.Open(subject.gameObject, TitleOf(subject), OptionsFor(subject));
         }
 
         /// <summary>The interactive thing under the screen point, if any (ground and walls stop the search).</summary>
@@ -81,73 +83,71 @@ namespace Inkventors.Gameplay
         static readonly IComparer<RaycastHit> Comparer =
             Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
 
-        /// <summary>What a click on <paramref name="clicked"/> does, with its HUD label; null when nothing.</summary>
-        Action ActionFor(Collider clicked, out Component target, out string label)
+        /// <summary>The thing a collider belongs to: an object, an NPC or gate, a mount, or the player.</summary>
+        Component SubjectOf(Collider clicked)
         {
-            target = null;
-            label = null;
-            if (player.Riding)
-            {
-                var mount = clicked.GetComponentInParent<IMountable>();
-                if (mount == null || mount != player.Mount) return null;
-                target = (Component)mount;
-                label = player.Mount.GetOffLabel;
-                return () => player.GetOff();
-            }
-
+            var player = clicked.GetComponentInParent<PlayerController>();
+            if (player != null) return player;
             var traits = ObjectTraits.Of(clicked);
-            if (Held != null)
-            {
-                if (clicked.GetComponentInParent<PlayerController>() == player)
-                {
-                    target = player;
-                    label = "soltar";
-                    return Drop;
-                }
-                var receiver = clicked.GetComponentInParent<IItemReceiver>();
-                if (receiver != null && receiver.Wants(Held))
-                {
-                    var item = Held;
-                    target = (Component)receiver;
-                    label = $"entregar {item.DisplayName.ToLowerInvariant()}";
-                    return () =>
-                    {
-                        if (Held != item || !receiver.Wants(item)) return;
-                        Release();
-                        receiver.Receive(item);
-                    };
-                }
-                if (traits != null && traits != Held && traits.GetComponent<Carryable>() != null)
-                {
-                    var other = traits;
-                    target = other;
-                    label = $"trocar por {other.DisplayName.ToLowerInvariant()}";
-                    return () =>
-                    {
-                        if (other == null || other.IsCarried) return;
-                        Drop();
-                        PickUp(other);
-                    };
-                }
-                return null;
-            }
-
-            if (traits != null && !traits.IsCarried && traits.GetComponent<Carryable>() != null)
-            {
-                target = traits;
-                label = $"pegar {traits.DisplayName.ToLowerInvariant()}";
-                return () => { if (Held == null && traits != null && !traits.IsCarried) PickUp(traits); };
-            }
-            var mountable = clicked.GetComponentInParent<IMountable>();
-            if (mountable != null)
-            {
-                target = (Component)mountable;
-                label = mountable.GetOnLabel;
-                return () => player.GetOn(mountable);
-            }
+            if (traits != null) return traits;
+            if (clicked.GetComponentInParent<IItemReceiver>() is Component receiver) return receiver;
+            if (clicked.GetComponentInParent<IMountable>() is Component mount) return mount;
             return null;
         }
 
+        static string TitleOf(Component subject) =>
+            subject is PlayerController ? "Você"
+            : subject is ObjectTraits traits ? traits.DisplayName
+            : subject is QuestGiver npc ? npc.npcName
+            : subject.name;
+
+        /// <summary>What can be done with <paramref name="subject"/> now, as menu buttons.</summary>
+        List<ObjectMenu.Option> OptionsFor(Component subject)
+        {
+            var options = new List<ObjectMenu.Option>();
+            if (player.Riding)
+            {
+                if (subject.GetComponent<IMountable>() == player.Mount)
+                    options.Add(new ObjectMenu.Option(Capitalized(player.Mount.GetOffLabel), () => player.GetOff()));
+                return options;
+            }
+            if (subject == player)
+            {
+                if (Held != null) options.Add(new ObjectMenu.Option($"Soltar {Held.DisplayName.ToLowerInvariant()}", Drop));
+                return options;
+            }
+
+            var traits = subject as ObjectTraits;
+            if (traits != null && traits != Held && !traits.IsCarried && traits.GetComponent<Carryable>() != null)
+                options.Add(new ObjectMenu.Option("Carregar", () => WalkTo(traits, () =>
+                {
+                    if (traits == null || traits.IsCarried) return;
+                    if (Held != null) Drop();
+                    PickUp(traits);
+                })));
+
+            var receiver = subject.GetComponent<IItemReceiver>();
+            if (Held != null && receiver != null && receiver.Wants(Held))
+            {
+                var item = Held;
+                options.Add(new ObjectMenu.Option(receiver.GiveLabel(item), () => WalkTo(subject, () =>
+                {
+                    if (Held != item || !receiver.Wants(item)) return;
+                    Release();
+                    receiver.Receive(item);
+                })));
+            }
+
+            var mount = subject.GetComponent<IMountable>();
+            if (mount != null)
+                options.Add(new ObjectMenu.Option(Capitalized(mount.GetOnLabel), () => WalkTo(subject, () => player.GetOn(mount))));
+            return options;
+        }
+
+        static string Capitalized(string text) =>
+            string.IsNullOrEmpty(text) ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
+
+        /// <summary>Walks up to <paramref name="target"/> and then does <paramref name="action"/>.</summary>
         void WalkTo(Component target, Action action)
         {
             walkingTo = target;
@@ -301,17 +301,19 @@ namespace Inkventors.Gameplay
             Prompt = null;
             var camera = Camera.main;
             var mouse = Mouse.current;
-            if (camera == null || mouse == null || player.InputBlocked) return;
+            if (camera == null || mouse == null || player.InputBlocked || ObjectMenu.IsOpen) return;
             var hovered = Pick(camera, mouse.position.ReadValue());
-            if (hovered != null && ActionFor(hovered, out _, out var label) != null) Prompt = $"Clique: {label}";
-            else if (Held != null) Prompt = "Clique no personagem: soltar";
+            var subject = hovered != null ? SubjectOf(hovered) : null;
+            if (subject != null) Prompt = TitleOf(subject);
         }
     }
 
-    /// <summary>Something that accepts items: an NPC with a request, a locked gate.</summary>
+    /// <summary>Something that accepts items: an NPC with a request, a locked gate, a hungry animal.</summary>
     public interface IItemReceiver
     {
         bool Wants(ObjectTraits item);
         void Receive(ObjectTraits item);
+        /// <summary>The menu button for handing <paramref name="item"/> over ("Entregar maçã", "Alimentar").</summary>
+        string GiveLabel(ObjectTraits item);
     }
 }

@@ -46,6 +46,8 @@ namespace Inkventors.Gameplay
 
         public bool Wants(ObjectTraits item) => !Open && item != null && item.HasTag("chave");
 
+        public string GiveLabel(ObjectTraits item) => "Abrir com a chave";
+
         public void Receive(ObjectTraits item)
         {
             item.Vanish();

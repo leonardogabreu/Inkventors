@@ -428,7 +428,7 @@ MonoBehaviour:
   levelNumber: 2
   title: A fazendeira faminta
   objective: "A fazendeira est\xE1 com fome. Leve algo para ela comer!"
-  hint: escreva uma comida, pegue com E e entregue com E perto dela.
+  hint: escreva uma comida, clique nela para pegar e clique na fazendeira para entregar.
   hintInterval: 35
   killHeight: -8
 --- !u!4 &276833751

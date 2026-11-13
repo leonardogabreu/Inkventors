@@ -68,7 +68,7 @@ namespace Inkventors.EditorTools
         static void FazendeiraFaminta(Rig rig)
         {
             rig.Manager(2, "A fazendeira faminta", "A fazendeira está com fome. Leve algo para ela comer!",
-                "escreva uma comida, pegue com E e entregue com E perto dela.");
+                "escreva uma comida, clique nela para pegar e clique na fazendeira para entregar.");
             Ground(-14, 20);
             Walls(-14, 20);
             var star = Star(12, 1.2f);

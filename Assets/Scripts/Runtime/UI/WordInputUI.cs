@@ -35,7 +35,7 @@ namespace Inkventors.UI
             root.style.justifyContent = Justify.SpaceBetween;
             root.pickingMode = PickingMode.Ignore;
 
-            var help = new Label("A/D: andar   ·   Espaço: pular   ·   W/S: subir escada   ·   E: pegar/soltar/entregar/montar   ·   Enter: escrever   ·   Mouse: arrastar objetos   ·   Delete: apagar objetos");
+            var help = new Label("A/D: andar   ·   Espaço: pular   ·   W/S: subir escada   ·   Clique: pegar/entregar/montar   ·   Clique em você: soltar   ·   Enter: escrever   ·   Segurar e arrastar: mover objetos   ·   Delete: apagar objetos");
             help.style.color = new Color(0.25f, 0.27f, 0.3f);
             help.style.fontSize = 16;
             help.style.marginLeft = 24;

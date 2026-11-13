@@ -9,7 +9,8 @@ namespace Inkventors.Gameplay
     /// <summary>
     /// Lets the player choose where written objects go, like Scribblenauts. A new object hangs in
     /// front of the player and follows the mouse until a click places it (Esc or right click
-    /// removes it). Objects already created can be dragged with the left button.
+    /// removes it). Objects already created can be dragged with the left button; a quick click
+    /// without dragging goes to <see cref="PlayerHands"/> instead.
     /// While held, the object is frozen (no physics, collisions or behaviors). Spots where it would
     /// sit inside the ground, a wall or another body are refused: the object turns see-through and
     /// red, and the HUD draws a red X over it.
@@ -20,6 +21,9 @@ namespace Inkventors.Gameplay
 
         [Tooltip("How deep the object may sink into something before the spot is refused.")]
         public float tolerance = 0.04f;
+        [Tooltip("A press turns into a drag after moving this many pixels or lasting this long.")]
+        public float dragPixels = 8f;
+        public float dragSeconds = 0.25f;
 
         public bool Placing => held != null;
         /// <summary>True while a new object waits for its first click (as opposed to a drag).</summary>
@@ -50,6 +54,10 @@ namespace Inkventors.Gameplay
         readonly Collider[] nearby = new Collider[32];
         bool ghostShown;
         bool active;
+        Collider pressed;
+        bool pressPending;
+        Vector2 pressScreen;
+        float pressTime;
         // Button edges tracked by hand: simulated input changes the state without the per-frame flags.
         bool leftHeld, rightHeld, leftDown, leftUp, rightDown;
 
@@ -121,7 +129,7 @@ namespace Inkventors.Gameplay
             if (held == null)
             {
                 if (active) Clear(); // destroyed while held (Delete key)
-                TryStartDrag();
+                UpdatePress();
                 return;
             }
 
@@ -162,25 +170,51 @@ namespace Inkventors.Gameplay
             rightHeld = right;
         }
 
-        void TryStartDrag()
+        /// <summary>A press on something becomes a drag (created objects only) or, if let go soon, a click.</summary>
+        void UpdatePress()
         {
             var mouse = Mouse.current;
-            if (mouse == null || spawner == null || LevelManager.LevelComplete || !leftDown) return;
             var player = PlayerController.Instance;
-            if (player != null && player.InputBlocked) return; // typing a word
             var camera = Camera.main;
-            if (camera == null) return;
+            if (mouse == null || camera == null || LevelManager.LevelComplete || (player != null && player.InputBlocked))
+            {
+                pressPending = false;
+                return;
+            }
+            var screen = mouse.position.ReadValue();
+            if (leftDown)
+            {
+                pressPending = true;
+                pressed = PlayerHands.Pick(camera, screen);
+                pressScreen = screen;
+                pressTime = Time.time;
+            }
+            if (!pressPending) return;
 
-            var ray = camera.ScreenPointToRay(mouse.position.ReadValue());
-            if (!Physics.Raycast(ray, out var hit, 200f, ~0, QueryTriggerInteraction.Ignore)) return;
-            var target = ObjectTraits.Of(hit.collider);
-            if (target == null || target.IsCarried || !IsSpawned(target.gameObject)) return;
+            if (leftUp)
+            {
+                pressPending = false;
+                var hands = player != null ? player.GetComponent<PlayerHands>() : null;
+                if (hands != null) hands.Click(pressed);
+                return;
+            }
+            bool drag = (screen - pressScreen).magnitude > dragPixels || Time.time - pressTime > dragSeconds;
+            if (!drag) return;
+            pressPending = false;
+            var target = Draggable(pressed, player);
+            if (target != null) Begin(target.gameObject, false);
+        }
+
+        ObjectTraits Draggable(Collider clicked, PlayerController player)
+        {
+            var target = ObjectTraits.Of(clicked);
+            if (target == null || target.IsCarried || spawner == null || !IsSpawned(target.gameObject)) return null;
             if (player != null)
             {
-                if (player.Riding && player.Mount is Component mount && mount.gameObject == target.gameObject) return;
-                if (player.Climbing && target.GetComponent<Climbable>() != null) return;
+                if (player.Riding && player.Mount is Component mount && mount.gameObject == target.gameObject) return null;
+                if (player.Climbing && target.GetComponent<Climbable>() != null) return null;
             }
-            Begin(target.gameObject, false);
+            return target;
         }
 
         bool IsSpawned(GameObject go)

@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 namespace Inkventors.UI
 {
     /// <summary>
-    /// Level title and objective, gameplay messages, the E prompt, NPC speech bubbles, the red X
+    /// Level title and objective, gameplay messages, the click prompt, NPC speech bubbles, the red X
     /// over an object that can't be placed and the level-complete panel. Built in code on its own UIDocument.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]

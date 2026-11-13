@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Inkventors.Gameplay
 {
     /// <summary>
-    /// Something the player can board with E and ride (balloon now; animals and vehicles later).
+    /// Something the player can board with a click and ride (balloon now; animals and vehicles later).
     /// While riding, the player follows <see cref="SeatPosition"/> and passes its input to <see cref="Drive"/>.
-    /// E or Space gets off at <see cref="ExitPosition"/>.
+    /// A click on it or Space gets off at <see cref="ExitPosition"/>.
     /// </summary>
     public interface IMountable
     {

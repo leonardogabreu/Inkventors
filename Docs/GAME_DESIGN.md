@@ -10,10 +10,11 @@ aceita mais de uma solução.
 | A/D ou ←/→ | andar |
 | Espaço | pular |
 | W/↑ (perto de escada) | subir |
-| E | pegar / soltar / entregar ao NPC / subir e descer de montarias |
+| Clique | o personagem vai até o objeto e pega, entrega ao NPC, dá comida a um animal, sobe ou desce de montarias |
+| Clique no personagem | solta o que está carregando |
 | Enter | escrever uma palavra |
 | Mouse | o objeto criado segue o cursor; clique para colocar, Esc ou botão direito desfaz |
-| Arrastar (botão esquerdo) | mover um objeto já criado; soltar num lugar proibido devolve ele ao lugar de antes |
+| Segurar e arrastar (botão esquerdo) | mover um objeto já criado; soltar num lugar proibido devolve ele ao lugar de antes |
 | Delete | apagar objetos criados |
 
 Enquanto está sendo posicionado, o objeto fica parado (sem física nem comportamento). Se ele
@@ -28,7 +29,7 @@ delas, não do objeto em si, então uma propriedade nova vale para todos os obje
 
 | Propriedade | Efeito | Exemplos |
 |---|---|---|
-| `carregavel` | o jogador pega com E, carrega nas mãos e solta/entrega | maçã, chave, pedra, extintor, balde, tocha, mesa |
+| `carregavel` | o jogador pega com um clique, carrega nas mãos e solta/entrega | maçã, chave, pedra, extintor, balde, tocha, mesa |
 | `comida` (+ tipo: fruta, carne, doce, queijo, peixe) | NPCs com fome aceitam; animais vão até ela | maçã, banana, carne, bolo, sorvete, queijo, peixe |
 | `escalavel` | escada vista de lado; o jogador encosta nela, fica de frente e sobe com W/S | escada |
 | `elastico` | lança quem pula em cima | trampolim, cogumelo |
@@ -39,8 +40,8 @@ delas, não do objeto em si, então uma propriedade nova vale para todos os obje
 | `chave` | abre portas trancadas | chave |
 | `explosivo` | explode depois de alguns segundos e quebra muros rachados | bomba |
 | `corta` | corta troncos e árvores | machado |
-| `flutua` | montaria: E para entrar no cesto; o jogador pilota com A/D e W/S desde o chão (base para futuras montarias e veículos) | balão |
-| `animal` | anda sozinho e vai até comida do tipo que gosta | cachorro e dinossauro (carne), pássaro e macaco (fruta), gato (peixe), rato (queijo), urso (doce) |
+| `flutua` | montaria: clique para entrar no cesto; o jogador pilota com A/D e W/S desde o chão (base para futuras montarias e veículos) | balão |
+| `animal` | anda sozinho e vai até comida do tipo que gosta (ou recebe da mão do jogador) e come segurando na boca | cachorro e dinossauro (carne), pássaro e macaco (fruta), gato (peixe), rato (queijo), urso (doce) |
 
 ## Fases iniciais
 | # | Nome | Desafio | Soluções possíveis | Ensina |

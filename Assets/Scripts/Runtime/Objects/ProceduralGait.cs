@@ -132,8 +132,9 @@ namespace Inkventors.Objects
                 }
                 else
                 {
+                    // Swing with the steps; lift the food to the mouth while eating.
                     float a = (phase + arm.phase) * Mathf.PI * 2f;
-                    Rotate(arm.upper, -Mathf.Sin(a) * 15f * walk, right);
+                    Rotate(arm.upper, -Mathf.Sin(a) * 15f * walk - 35f * eat, right);
                 }
             }
 

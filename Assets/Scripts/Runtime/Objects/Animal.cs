@@ -5,10 +5,13 @@ namespace Inkventors.Objects
 {
     /// <summary>
     /// Simple animal brain: wanders around home, walks (or flies) to food it likes, eats it and rests.
+    /// It eats holding the food at its mouth, and takes food handed over by the player.
     /// A guardian stays put and pushes the player away until it is lured off with food.
     /// </summary>
-    public class Animal : MonoBehaviour
+    public class Animal : MonoBehaviour, IItemReceiver
     {
+        const float EatTime = 2f;
+
         public float speed = 2.2f;
         public float wanderRange = 3f;
         public float sightRange = 12f;
@@ -31,6 +34,10 @@ namespace Inkventors.Objects
         bool flies;
         float nextScan;
         float nextGuardMessage;
+        Transform mouth;
+        Vector3 foodScale;
+        Bounds foodBounds;
+        float foodFit;
 
         void Start()
         {
@@ -40,6 +47,8 @@ namespace Inkventors.Objects
             animator = GetComponentInChildren<Animator>();
             if (animator != null && animator.runtimeAnimatorController == null) animator = null;
             gait = GetComponentInChildren<ProceduralGait>();
+            foreach (var t in GetComponentsInChildren<Transform>())
+                if (t.name == "Boca") mouth = t;
             home = transform.position;
             flies = traits != null && traits.HasTag("voa");
             if (flies) home += Vector3.up * 2f;
@@ -72,7 +81,8 @@ namespace Inkventors.Objects
                     if (Mathf.Abs(wanderTarget - transform.position.x) < 0.2f) { timer = Random.Range(1f, 3f); PickWanderTarget(); }
                     break;
                 case State.Seek:
-                    if (target == null) { state = State.Wander; break; }
+                    // Gone, or picked up by the player first.
+                    if (target == null || target.IsCarried) { target = null; state = State.Wander; break; }
                     float dx = target.transform.position.x - transform.position.x;
                     vx = Mathf.Sign(dx) * speed;
                     if (Mathf.Abs(dx) < 0.9f) StartEating();
@@ -116,28 +126,68 @@ namespace Inkventors.Objects
             }
             if (best != null && best != target)
             {
-                target = best;
-                // Walk into the food instead of pushing it ahead (a long bear never reached it).
-                foreach (var mine in GetComponentsInChildren<Collider>())
-                    foreach (var theirs in best.GetComponentsInChildren<Collider>())
-                        Physics.IgnoreCollision(mine, theirs, true);
+                Target(best);
                 state = State.Seek;
                 if (guardian) GameMessages.Show($"{traits.DisplayName} sentiu o cheiro de {best.DisplayName.ToLowerInvariant()}!");
             }
         }
 
+        void Target(ObjectTraits food)
+        {
+            target = food;
+            // Walk into the food instead of pushing it ahead (a long bear never reached it).
+            foreach (var mine in GetComponentsInChildren<Collider>())
+                foreach (var theirs in food.GetComponentsInChildren<Collider>())
+                    Physics.IgnoreCollision(mine, theirs, true);
+        }
+
+        public bool Wants(ObjectTraits item) =>
+            item != null && item.definition != null && traits != null && traits.definition != null &&
+            !string.IsNullOrEmpty(item.definition.food) && item.definition.food == traits.definition.eats && state != State.Eat;
+
+        /// <summary>Food handed over by the player: eaten on the spot.</summary>
+        public void Receive(ObjectTraits item)
+        {
+            Target(item);
+            StartEating();
+        }
+
         void StartEating()
         {
             state = State.Eat;
-            timer = 1.5f;
-            if (target != null && target.Body != null) target.Body.isKinematic = true;
+            timer = EatTime;
+            if (target == null) return;
+            target.IsCarried = true; // nobody else goes for it
+            if (target.Body != null) target.Body.isKinematic = true;
+            foreach (var c in target.GetComponentsInChildren<Collider>()) c.enabled = false;
+            // Shrunk to fit the mouth: a bear holds a whole cake like a snack.
+            foodScale = target.transform.localScale;
+            foodBounds = target.LocalRendererBounds();
+            float size = Mathf.Max(foodBounds.size.x * foodScale.x, foodBounds.size.y * foodScale.y, foodBounds.size.z * foodScale.z);
+            float height = traits.definition != null ? traits.definition.height : 1f;
+            foodFit = size > 0.001f ? Mathf.Min(1f, height * 0.35f / size) : 1f;
+        }
+
+        /// <summary>Holds the food in front of the mouth, taking it away in bites.</summary>
+        void LateUpdate()
+        {
+            if (state != State.Eat || target == null) return;
+            float eaten = Mathf.Floor((1f - timer / EatTime) * 4f) / 4f;
+            var scale = foodScale * foodFit * (1f - 0.7f * eaten);
+            target.transform.localScale = Vector3.Lerp(target.transform.localScale, scale, 12f * Time.deltaTime);
+            float radius = Mathf.Max(foodBounds.extents.x, foodBounds.extents.y, foodBounds.extents.z) * target.transform.lossyScale.x;
+            var forward = transform.forward;
+            var at = mouth != null ? mouth.position : transform.position + Vector3.up * (traits.definition != null ? traits.definition.height : 1f) * 0.7f;
+            var center = at + forward * radius * 0.6f + Vector3.down * radius * 0.4f;
+            var position = center - target.transform.TransformVector(foodBounds.center);
+            target.transform.position = Vector3.Lerp(target.transform.position, position, 12f * Time.deltaTime);
         }
 
         void FinishEating()
         {
             if (target != null)
             {
-                Effects.Burst(target.transform.position + Vector3.up * 0.2f, new Color(0.9f, 0.6f, 0.4f), 8, 2f, 0.1f, 6f);
+                Effects.Burst(target.transform.TransformPoint(foodBounds.center), new Color(0.9f, 0.6f, 0.4f), 8, 2f, 0.1f, 6f);
                 Destroy(target.gameObject);
             }
             GameMessages.Show("Nhac! Que delícia!");

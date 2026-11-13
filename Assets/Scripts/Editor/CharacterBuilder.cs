@@ -66,12 +66,88 @@ namespace Inkventors.EditorTools
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             animator.runtimeAnimatorController = makeController(folder, clips);
+            DetachBackProp(id, folder, model, animator.GetBoneTransform(HumanBodyBones.UpperChest) ?? animator.GetBoneTransform(HumanBodyBones.Chest), material);
             model.AddComponent<Gameplay.FootAligner>();
 
             Directory.CreateDirectory(PrefabsRoot);
             PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabsRoot}/{id}.prefab");
             Object.DestroyImmediate(root);
+            AssetDatabase.ImportAsset($"{PrefabsRoot}/{id}.prefab", ImportAssetOptions.ForceUpdate);
             Debug.Log($"[Inkventors] Built character {id}");
+        }
+
+        /// <summary>
+        /// A big separate part behind the back (the protagonist's pencil) bends with the spine
+        /// when skinned. Cut it out of the skinned mesh into a rigid mesh held by the chest bone.
+        /// </summary>
+        static void DetachBackProp(string id, string folder, GameObject model, Transform chest, Material material)
+        {
+            var skinned = model.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (skinned == null || chest == null) return;
+            var space = model.transform.parent;
+            var baked = new Mesh();
+            skinned.BakeMesh(baked, true);
+            var world = baked.vertices.Select(v => skinned.transform.TransformPoint(v)).ToArray();
+            var normals = baked.normals.Select(n => skinned.transform.TransformDirection(n)).ToArray();
+            Object.DestroyImmediate(baked);
+
+            // Parts are groups of triangles joined by shared corners (welded by position).
+            var source = skinned.sharedMesh;
+            var corner = world.Select(p => Vector3Int.RoundToInt(space.InverseTransformPoint(p) * 2000f)).ToArray();
+            var part = new Dictionary<Vector3Int, Vector3Int>();
+            Vector3Int Find(Vector3Int c)
+            {
+                while (part.TryGetValue(c, out var up) && up != c) c = up;
+                return c;
+            }
+            foreach (var c in corner) part[c] = c;
+            var triangles = source.triangles;
+            for (int t = 0; t < triangles.Length; t += 3)
+            {
+                var a = Find(corner[triangles[t]]);
+                part[a] = Find(corner[triangles[t + 1]]);
+                part[Find(corner[triangles[t + 1]])] = Find(corner[triangles[t + 2]]);
+            }
+
+            // The prop: a part wholly behind the body (it faces +Z) and taller than a third of it.
+            var bodyBounds = ObjectPrefabBuilder.GetRendererBounds(model);
+            var prop = Enumerable.Range(0, world.Length).GroupBy(i => Find(corner[i]))
+                .Select(g => g.ToList())
+                .FirstOrDefault(g =>
+                {
+                    var local = g.Select(i => space.InverseTransformPoint(world[i])).ToList();
+                    return local.Max(p => p.z) < bodyBounds.center.z - 0.03f && local.Max(p => p.y) - local.Min(p => p.y) > bodyBounds.size.y / 3f;
+                });
+            if (prop == null) return;
+            var inProp = new HashSet<int>(prop);
+
+            var body = Object.Instantiate(source);
+            body.name = $"{id}_corpo";
+            var held = new List<int>();
+            for (int sub = 0; sub < source.subMeshCount; sub++)
+            {
+                var indices = source.GetTriangles(sub);
+                var kept = new List<int>();
+                for (int t = 0; t < indices.Length; t += 3)
+                    (inProp.Contains(indices[t]) ? held : kept).AddRange(new[] { indices[t], indices[t + 1], indices[t + 2] });
+                body.SetTriangles(kept, sub);
+            }
+            skinned.sharedMesh = ObjectPrefabBuilder.SaveMesh(body, $"{folder}/{id}_corpo.asset");
+
+            var used = held.Distinct().ToList();
+            var remap = used.Select((v, i) => (v, i)).ToDictionary(p => p.v, p => p.i);
+            var uv = source.uv;
+            var rigid = new Mesh { name = $"{id}_lapis" };
+            rigid.SetVertices(used.Select(v => chest.InverseTransformPoint(world[v])).ToList());
+            rigid.SetNormals(used.Select(v => chest.InverseTransformDirection(normals[v])).ToList());
+            if (uv.Length == world.Length) rigid.SetUVs(0, used.Select(v => uv[v]).ToList());
+            rigid.SetTriangles(held.Select(v => remap[v]).ToList(), 0);
+            rigid.RecalculateBounds();
+
+            var holder = new GameObject("Lapis");
+            holder.transform.SetParent(chest, false);
+            holder.AddComponent<MeshFilter>().sharedMesh = ObjectPrefabBuilder.SaveMesh(rigid, $"{folder}/{id}_lapis.asset");
+            holder.AddComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         static GameObject Unpack(GameObject instance)

@@ -34,6 +34,9 @@ namespace Inkventors.Gameplay
         /// <summary>Set by the word input so typing does not move the player.</summary>
         public bool InputBlocked { get; set; }
 
+        /// <summary>Walks toward this x on its own (to reach a clicked object); the arrow keys cancel it.</summary>
+        public float? WalkTarget { get; set; }
+
         /// <summary>Set while carrying something, to walk slower (more so the heavier it is).</summary>
         public bool Carrying { get; set; }
 
@@ -228,6 +231,9 @@ namespace Inkventors.Gameplay
             if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) value.x += 1f;
             if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) value.y += 1f;
             if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) value.y -= 1f;
+            if (value.x != 0f) WalkTarget = null;
+            else if (WalkTarget.HasValue && Mathf.Abs(WalkTarget.Value - body.position.x) > 0.05f)
+                value.x = Mathf.Sign(WalkTarget.Value - body.position.x);
             return value;
         }
 

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Inkventors.Objects;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -5,8 +7,9 @@ using UnityEngine.InputSystem;
 namespace Inkventors.Gameplay
 {
     /// <summary>
-    /// E: pick up the nearest carryable object, hand the carried one to someone who wants it
-    /// (NPC, locked gate), drop it in front of the player, or get on and off a mount.
+    /// Clicks on things, like Scribblenauts: the player walks up to what was clicked and picks it
+    /// up, hands the carried object to whoever wants it (NPC, locked gate, a hungry animal),
+    /// gets on or off a mount, or drops what it carries when clicked itself.
     /// </summary>
     [RequireComponent(typeof(PlayerController))]
     public class PlayerHands : MonoBehaviour
@@ -14,17 +17,22 @@ namespace Inkventors.Gameplay
         public float reach = 1.7f;
         [Tooltip("Height of a carried object's center above the feet.")]
         public float holdHeight = 1.0f;
+        [Tooltip("Seconds without getting closer to a clicked object before giving up (a wall, a gap).")]
+        public float stuckTime = 1f;
 
         public ObjectTraits Held { get; private set; }
 
-        /// <summary>What pressing E would do right now, for the HUD (null when nothing).</summary>
+        /// <summary>What clicking under the cursor would do right now, for the HUD (null when nothing).</summary>
         public string Prompt { get; private set; }
 
         PlayerController player;
         Collider[] heldColliders;
         Vector3 heldCenterOffset, heldExtents;
         CarryIK ik;
-        readonly Collider[] nearby = new Collider[16];
+        Component walkingTo;
+        Action onArrival;
+        float lastX, movedAt;
+        static readonly RaycastHit[] hits = new RaycastHit[16];
 
         void Awake()
         {
@@ -38,32 +46,164 @@ namespace Inkventors.Gameplay
         {
             if (Held == null && heldColliders != null) Release(); // destroyed while held
             UpdateHold(); // before the Animator runs, so the hand IK uses this frame's grips
+            UpdateWalk();
             UpdatePrompt();
+        }
 
-            var keyboard = Keyboard.current;
-            if (keyboard == null || player.InputBlocked || !keyboard.eKey.wasPressedThisFrame) return;
+        /// <summary>A click (not a drag) on <paramref name="clicked"/>, or on nothing.</summary>
+        public void Click(Collider clicked)
+        {
+            if (player.InputBlocked || clicked == null) return;
+            var action = ActionFor(clicked, out var target, out _);
+            if (action == null) return;
+            // Getting off and dropping need no walk.
+            if (player.Riding || target == player) action();
+            else WalkTo(target, action);
+        }
 
+        /// <summary>The interactive thing under the screen point, if any (ground and walls stop the search).</summary>
+        public static Collider Pick(Camera camera, Vector2 screen)
+        {
+            var ray = camera.ScreenPointToRay(screen);
+            int count = Physics.RaycastNonAlloc(ray, hits, 200f, ~0, QueryTriggerInteraction.Collide);
+            Array.Sort(hits, 0, count, Comparer);
+            for (int i = 0; i < count; i++)
+            {
+                var c = hits[i].collider;
+                if (c.GetComponentInParent<ObjectTraits>() != null || c.GetComponentInParent<IItemReceiver>() != null ||
+                    c.GetComponentInParent<IMountable>() != null || c.GetComponentInParent<PlayerController>() != null)
+                    return c;
+                if (!c.isTrigger) return null;
+            }
+            return null;
+        }
+
+        static readonly IComparer<RaycastHit> Comparer =
+            Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
+
+        /// <summary>What a click on <paramref name="clicked"/> does, with its HUD label; null when nothing.</summary>
+        Action ActionFor(Collider clicked, out Component target, out string label)
+        {
+            target = null;
+            label = null;
             if (player.Riding)
             {
-                player.GetOff();
+                var mount = clicked.GetComponentInParent<IMountable>();
+                if (mount == null || mount != player.Mount) return null;
+                target = (Component)mount;
+                label = player.Mount.GetOffLabel;
+                return () => player.GetOff();
             }
-            else if (Held != null)
+
+            var traits = ObjectTraits.Of(clicked);
+            if (Held != null)
             {
-                var receiver = FindReceiver(Held);
-                if (receiver != null)
+                if (clicked.GetComponentInParent<PlayerController>() == player)
+                {
+                    target = player;
+                    label = "soltar";
+                    return Drop;
+                }
+                var receiver = clicked.GetComponentInParent<IItemReceiver>();
+                if (receiver != null && receiver.Wants(Held))
                 {
                     var item = Held;
-                    Release();
-                    receiver.Receive(item);
+                    target = (Component)receiver;
+                    label = $"entregar {item.DisplayName.ToLowerInvariant()}";
+                    return () =>
+                    {
+                        if (Held != item || !receiver.Wants(item)) return;
+                        Release();
+                        receiver.Receive(item);
+                    };
                 }
-                else Drop();
+                if (traits != null && traits != Held && traits.GetComponent<Carryable>() != null)
+                {
+                    var other = traits;
+                    target = other;
+                    label = $"trocar por {other.DisplayName.ToLowerInvariant()}";
+                    return () =>
+                    {
+                        if (other == null || other.IsCarried) return;
+                        Drop();
+                        PickUp(other);
+                    };
+                }
+                return null;
             }
-            else
+
+            if (traits != null && !traits.IsCarried && traits.GetComponent<Carryable>() != null)
             {
-                var target = FindCarryable();
-                if (target != null) PickUp(target);
-                else player.GetOn(FindMountable());
+                target = traits;
+                label = $"pegar {traits.DisplayName.ToLowerInvariant()}";
+                return () => { if (Held == null && traits != null && !traits.IsCarried) PickUp(traits); };
             }
+            var mountable = clicked.GetComponentInParent<IMountable>();
+            if (mountable != null)
+            {
+                target = (Component)mountable;
+                label = mountable.GetOnLabel;
+                return () => player.GetOn(mountable);
+            }
+            return null;
+        }
+
+        void WalkTo(Component target, Action action)
+        {
+            walkingTo = target;
+            onArrival = action;
+            lastX = transform.position.x;
+            movedAt = Time.time;
+            player.WalkTarget = BoundsOf(target).center.x;
+        }
+
+        void UpdateWalk()
+        {
+            if (onArrival == null) return;
+            if (walkingTo == null || player.InputBlocked) { StopWalking(); return; }
+            var bounds = BoundsOf(walkingTo);
+            var chest = transform.position + Vector3.up * 0.9f;
+            if (Vector3.Distance(bounds.ClosestPoint(chest), chest) <= reach)
+            {
+                var action = onArrival;
+                StopWalking();
+                action();
+                return;
+            }
+            // The arrow keys took over.
+            if (player.WalkTarget == null) { StopWalking(); return; }
+            if (Mathf.Abs(transform.position.x - lastX) > 0.1f)
+            {
+                lastX = transform.position.x;
+                movedAt = Time.time;
+            }
+            else if (Time.time - movedAt > stuckTime)
+            {
+                StopWalking();
+                GameMessages.Show("Não consigo chegar lá!");
+                return;
+            }
+            player.WalkTarget = bounds.center.x;
+        }
+
+        void StopWalking()
+        {
+            walkingTo = null;
+            onArrival = null;
+            player.WalkTarget = null;
+        }
+
+        static Bounds BoundsOf(Component c)
+        {
+            bool any = false;
+            var bounds = new Bounds(c.transform.position, Vector3.zero);
+            foreach (var r in c.GetComponentsInChildren<Renderer>())
+            {
+                if (r is ParticleSystemRenderer) continue;
+                if (!any) { bounds = r.bounds; any = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            return bounds;
         }
 
         void LateUpdate() => UpdateHold();
@@ -156,59 +296,15 @@ namespace Inkventors.Gameplay
             player.Carrying = false;
         }
 
-        ObjectTraits FindCarryable()
-        {
-            ObjectTraits best = null;
-            float bestDistance = reach;
-            foreach (var t in ObjectTraits.All)
-            {
-                if (t.IsCarried || t.GetComponent<Carryable>() == null) continue;
-                float d = Vector2.Distance(t.transform.position, transform.position + Vector3.up * 0.3f);
-                if (d < bestDistance) { best = t; bestDistance = d; }
-            }
-            return best;
-        }
-
-        IMountable FindMountable()
-        {
-            int count = Physics.OverlapSphereNonAlloc(transform.position + Vector3.up * 0.8f, reach, nearby, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < count; i++)
-            {
-                var mount = nearby[i].GetComponentInParent<IMountable>();
-                if (mount != null) return mount;
-            }
-            return null;
-        }
-
-        IItemReceiver FindReceiver(ObjectTraits item)
-        {
-            foreach (var hit in Physics.OverlapSphere(transform.position + Vector3.up, reach + 0.8f, ~0, QueryTriggerInteraction.Collide))
-            {
-                var receiver = hit.GetComponentInParent<IItemReceiver>();
-                if (receiver != null && receiver.Wants(item)) return receiver;
-            }
-            return null;
-        }
-
         void UpdatePrompt()
         {
-            if (player.Riding)
-            {
-                Prompt = $"E: {player.Mount.GetOffLabel}";
-            }
-            else if (Held != null)
-            {
-                var receiver = FindReceiver(Held);
-                Prompt = receiver != null ? $"E: entregar {Held.DisplayName.ToLowerInvariant()}" : "E: soltar";
-            }
-            else
-            {
-                var target = FindCarryable();
-                var mount = target == null ? FindMountable() : null;
-                Prompt = target != null ? $"E: pegar {target.DisplayName.ToLowerInvariant()}"
-                       : mount != null ? $"E: {mount.GetOnLabel}"
-                       : null;
-            }
+            Prompt = null;
+            var camera = Camera.main;
+            var mouse = Mouse.current;
+            if (camera == null || mouse == null || player.InputBlocked) return;
+            var hovered = Pick(camera, mouse.position.ReadValue());
+            if (hovered != null && ActionFor(hovered, out _, out var label) != null) Prompt = $"Clique: {label}";
+            else if (Held != null) Prompt = "Clique no personagem: soltar";
         }
     }
 

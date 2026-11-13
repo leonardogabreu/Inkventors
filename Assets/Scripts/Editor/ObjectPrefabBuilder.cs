@@ -62,6 +62,7 @@ namespace Inkventors.EditorTools
             NormalizeToUnitHeight(model);
             ApplySharedMaterial(word, model);
             if (!AddAnimator(word, glbPath, model)) AddProceduralGait(word, model);
+            AddMouth(word, model);
             AddPhysics(root, model);
 
             string prefabPath = $"{PrefabsRoot}/{word}.prefab";
@@ -231,6 +232,7 @@ namespace Inkventors.EditorTools
         /// ground), which makes the animal float while walking and jump when it stops.
         /// Saves a copy whose root bone is shifted so the cycle stays over the rest pose
         /// and every frame touches the ground (the dog walk dips a monkey's long feet into it).
+        /// Scale curves are dropped: the site's retarget shrinks the whole body while walking.
         /// </summary>
         static AnimationClip GroundedCopy(string word, AnimationClip source, GameObject model)
         {
@@ -244,6 +246,11 @@ namespace Inkventors.EditorTools
             var times = hipsCurves.Values.SelectMany(c => c.keys).Select(k => k.time).Distinct().OrderBy(t => t).ToList();
             if (times.Count == 0) return source;
 
+            var clip = new AnimationClip { name = $"{word}_andar", frameRate = source.frameRate };
+            foreach (var binding in AnimationUtility.GetCurveBindings(source))
+                if (!binding.propertyName.StartsWith("m_LocalScale."))
+                    AnimationUtility.SetEditorCurve(clip, binding, AnimationUtility.GetEditorCurve(source, binding));
+
             var pose = model.GetComponentsInChildren<Transform>()
                 .Select(t => (t, t.localPosition, t.localRotation, t.localScale)).ToList();
             var rest = PosedBounds(model);
@@ -251,7 +258,7 @@ namespace Inkventors.EditorTools
             Vector3 center = Vector3.zero;
             foreach (float time in times)
             {
-                source.SampleAnimation(model, time);
+                clip.SampleAnimation(model, time);
                 var b = PosedBounds(model);
                 lows.Add(b.min.y);
                 center += b.center / times.Count;
@@ -263,24 +270,19 @@ namespace Inkventors.EditorTools
                 t.localScale = scale;
             }
 
-            var clip = new AnimationClip { name = $"{word}_andar", frameRate = source.frameRate };
-            foreach (var binding in AnimationUtility.GetCurveBindings(source))
+            foreach (var (binding, curve) in hipsCurves)
             {
-                var curve = AnimationUtility.GetEditorCurve(source, binding);
-                if (hipsCurves.ContainsKey(binding))
+                int axis = binding.propertyName[^1] - 'x';
+                var keys = new Keyframe[times.Count];
+                for (int k = 0; k < times.Count; k++)
                 {
-                    int axis = binding.propertyName[^1] - 'x';
-                    var keys = new Keyframe[times.Count];
-                    for (int k = 0; k < times.Count; k++)
-                    {
-                        var shiftWorld = new Vector3(rest.center.x - center.x, rest.min.y - lows[k], rest.center.z - center.z);
-                        var shift = hips.parent.InverseTransformVector(shiftWorld);
-                        keys[k] = new Keyframe(times[k], curve.Evaluate(times[k]) + shift[axis]);
-                    }
-                    curve = new AnimationCurve(keys);
-                    for (int k = 0; k < keys.Length; k++) curve.SmoothTangents(k, 0f);
+                    var shiftWorld = new Vector3(rest.center.x - center.x, rest.min.y - lows[k], rest.center.z - center.z);
+                    var shift = hips.parent.InverseTransformVector(shiftWorld);
+                    keys[k] = new Keyframe(times[k], curve.Evaluate(times[k]) + shift[axis]);
                 }
-                AnimationUtility.SetEditorCurve(clip, binding, curve);
+                var grounded = new AnimationCurve(keys);
+                for (int k = 0; k < keys.Length; k++) grounded.SmoothTangents(k, 0f);
+                AnimationUtility.SetEditorCurve(clip, binding, grounded);
             }
             var settings = AnimationUtility.GetAnimationClipSettings(clip);
             settings.loopTime = true;
@@ -367,16 +369,18 @@ namespace Inkventors.EditorTools
                 };
             }).ToArray();
 
-            var definition = AssetDatabase.LoadAssetAtPath<ObjectDefinition>($"{ObjectCatalogSync.DefinitionsDir}/{word}.asset");
+            var definition = Definition(word);
             bool flies = definition != null && definition.HasTag("voa");
             gait.arms = arms.Select(chain =>
             {
                 float side = At(chain[^1]).x > At(chain[0]).x ? 1f : -1f;
-                if (!flies) chain[0].rotation = Quaternion.AngleAxis(-side * 50f, space.forward) * chain[0].rotation;
+                // Past the collarbone, if the chain has one.
+                int shoulder = chain.Count > 3 ? 1 : 0;
+                if (!flies) Fold(chain, shoulder, side, space);
                 return new ProceduralGait.Limb
                 {
-                    upper = chain[0],
-                    lower = chain.Count > 2 ? chain[1] : null,
+                    upper = chain[shoulder],
+                    lower = shoulder + 1 < chain.Count - 1 ? chain[shoulder + 1] : null,
                     side = side,
                     phase = side > 0 ? 0f : 0.5f,
                 };
@@ -401,6 +405,80 @@ namespace Inkventors.EditorTools
             if (head != null && MouthHeights.TryGetValue(word, out float mouth))
                 gait.jaw = rig.AddJaw(head.OrderByDescending(rig.WeightOf).First(), mouth);
             rig.Save();
+        }
+
+        /// <summary>Saves a generated mesh, overwriting the asset in place so links to it survive rebuilds.</summary>
+        public static Mesh SaveMesh(Mesh mesh, string path)
+        {
+            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (saved == null)
+            {
+                AssetDatabase.CreateAsset(mesh, path);
+                return mesh;
+            }
+            EditorUtility.CopySerialized(mesh, saved);
+            Object.DestroyImmediate(mesh);
+            AssetDatabase.SaveAssetIfDirty(saved);
+            return saved;
+        }
+
+        static ObjectDefinition Definition(string word) =>
+            AssetDatabase.LoadAssetAtPath<ObjectDefinition>($"{ObjectCatalogSync.DefinitionsDir}/{word}.asset");
+
+        /// <summary>
+        /// From the T-pose to tucked arms, like a T-Rex: the upper arm down along the body, the
+        /// forearm pointing forward and the hand bent down.
+        /// </summary>
+        static void Fold(List<Transform> chain, int shoulder, float side, Transform space)
+        {
+            void Turn(int i, float degrees, Vector3 axis)
+            {
+                if (i < chain.Count - 1) chain[i].rotation = Quaternion.AngleAxis(degrees, axis) * chain[i].rotation;
+            }
+            Turn(shoulder, -side * 75f, space.forward);
+            Turn(shoulder, -20f, space.right);
+            Turn(shoulder + 1, -95f, space.right);
+            Turn(shoulder + 2, 45f, space.right);
+        }
+
+        /// <summary>
+        /// A "Boca" point at the tip of an animal's snout, where it holds the food it eats. It hangs
+        /// from the bone that moves the snout, so it follows the head.
+        /// </summary>
+        static void AddMouth(string word, GameObject model)
+        {
+            var definition = Definition(word);
+            if (definition == null || !definition.HasTag("animal")) return;
+            var space = model.transform.parent;
+            Vector3 tip = Vector3.zero;
+            Transform holder = null;
+            float best = float.MinValue;
+            void Consider(Vector3 world, Transform owner)
+            {
+                var p = space.InverseTransformPoint(world);
+                // The snout is the front of the upper body (models face +Z, one unit tall).
+                if (p.y < 0.45f || p.z <= best) return;
+                best = p.z;
+                tip = p;
+                holder = owner;
+            }
+            foreach (var skinned in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var baked = new Mesh();
+                skinned.BakeMesh(baked, true);
+                var vertices = baked.vertices;
+                var weights = skinned.sharedMesh.boneWeights;
+                for (int i = 0; i < vertices.Length; i++)
+                    Consider(skinned.transform.TransformPoint(vertices[i]), skinned.bones[weights[i].boneIndex0]);
+                Object.DestroyImmediate(baked);
+            }
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
+                foreach (var v in filter.sharedMesh.vertices) Consider(filter.transform.TransformPoint(v), filter.transform);
+            if (holder == null) return;
+
+            var mouth = new GameObject("Boca").transform;
+            mouth.SetParent(holder, false);
+            mouth.position = space.TransformPoint(tip + new Vector3(0f, -0.04f, -0.04f));
         }
 
         static bool IsDownward(Vector3 from, Vector3 to)
@@ -539,17 +617,7 @@ namespace Inkventors.EditorTools
                 mesh.name = $"{word}_rig";
                 mesh.boneWeights = weights;
                 mesh.bindposes = bindposes.ToArray();
-                // Overwrite in place, like the controller.
-                var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                if (saved != null)
-                {
-                    EditorUtility.CopySerialized(mesh, saved);
-                    Object.DestroyImmediate(mesh);
-                    mesh = saved;
-                    AssetDatabase.SaveAssetIfDirty(mesh);
-                }
-                else AssetDatabase.CreateAsset(mesh, path);
-                skinned.sharedMesh = mesh;
+                skinned.sharedMesh = SaveMesh(mesh, path);
                 skinned.bones = bones.ToArray();
             }
 

@@ -260,7 +260,7 @@ namespace Inkventors.Objects
             body = GetComponent<Rigidbody>();
             basket = GetComponent<BoxCollider>();
             if (TryGetComponent<ObjectTraits>(out var traits)) localSize = traits.LocalRendererBounds().size;
-            GameMessages.Show("Chegue perto do balão e aperte E para subir!");
+            GameMessages.Show("Clique no balão para subir!");
         }
 
         Bounds Basket => basket != null ? basket.bounds : new Bounds(transform.position, Vector3.one * 0.5f);

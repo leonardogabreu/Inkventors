@@ -11,6 +11,7 @@ Shader "Inkventors/FlatLit"
         [HideInInspector] _SrcBlend("Src Blend", Float) = 1
         [HideInInspector] _DstBlend("Dst Blend", Float) = 0
         [HideInInspector] _ZTest("ZTest", Float) = 4
+        [HideInInspector] _Cull("Cull", Float) = 2
     }
 
     SubShader
@@ -23,6 +24,7 @@ Shader "Inkventors/FlatLit"
             Tags { "LightMode" = "UniversalForward" }
             Blend [_SrcBlend] [_DstBlend]
             ZTest [_ZTest]
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma vertex Vert

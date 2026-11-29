@@ -62,6 +62,7 @@ namespace Inkventors.EditorTools
             Block("Plataforma Alta", 9, 24, 0, 4.2f, Stone, grassTop: true);
             Star(16, 5.4f);
             Scenery(-12, 8, 1);
+            AddBackdrop(Backdrop.Theme.Campo, -14, 24, 1);
             rig.PlayerAt(-8);
         }
 
@@ -80,6 +81,7 @@ namespace Inkventors.EditorTools
             quest.wantedTag = "comida";
             quest.activateOnComplete = new[] { star };
             Scenery(-12, 18, 2);
+            AddBackdrop(Backdrop.Theme.Campo, -14, 20, 2);
             rig.PlayerAt(-8);
         }
 
@@ -94,6 +96,7 @@ namespace Inkventors.EditorTools
             Star(18, 1.2f);
             Scenery(-12, 2, 3);
             Scenery(12, 22, 4);
+            AddBackdrop(Backdrop.Theme.Entardecer, -14, 24, 3);
             rig.PlayerAt(-8);
         }
 
@@ -108,6 +111,7 @@ namespace Inkventors.EditorTools
             Star(22, 1.2f);
             Scenery(-12, 1, 5);
             Scenery(12, 28, 6);
+            AddBackdrop(Backdrop.Theme.Montanhas, -14, 30, 4);
             rig.PlayerAt(-8);
         }
 
@@ -128,6 +132,7 @@ namespace Inkventors.EditorTools
             Star(22, 1.2f);
             Scenery(-12, 0, 7);
             Scenery(17, 26, 8);
+            AddBackdrop(Backdrop.Theme.Floresta, -14, 28, 5);
             rig.PlayerAt(-8);
         }
 
@@ -144,6 +149,7 @@ namespace Inkventors.EditorTools
             Star(19, 1.2f);
             Scenery(-12, 2, 9);
             Scenery(13, 24, 10);
+            AddBackdrop(Backdrop.Theme.Floresta, -14, 26, 6);
             rig.PlayerAt(-8);
         }
 
@@ -156,6 +162,7 @@ namespace Inkventors.EditorTools
             Block("Torre", 30, 36, 0, 5f, Stone, grassTop: true);
             Place("fogueira", new Vector3(24f, 0f, 0f));
             Scenery(-22, 42, 11);
+            AddBackdrop(Backdrop.Theme.Campo, -24, 44, 7);
             rig.PlayerAt(-4);
         }
 
@@ -288,10 +295,17 @@ namespace Inkventors.EditorTools
             Box("Terra", new Vector3((x0 + x1) / 2, -5.2f, 0), new Vector3(x1 - x0, 9.6f, 6f), Earth);
         }
 
+        /// <summary>Invisible walls at the level's ends, with ground drawn on past them as far as the camera sees.</summary>
         static void Walls(float x0, float x1)
         {
-            Box("Limite", new Vector3(x0 - 0.5f, 6f, 0), new Vector3(1f, 30f, 6f), Stone);
-            Box("Limite", new Vector3(x1 + 0.5f, 6f, 0), new Vector3(1f, 30f, 6f), Stone);
+            const float beyond = 40f;
+            foreach (float x in new[] { x0 - 0.5f, x1 + 0.5f })
+                Box("Limite", new Vector3(x, 6f, 0), new Vector3(1f, 30f, 6f), Stone).GetComponent<Renderer>().enabled = false;
+            foreach (var (from, to) in new[] { (x0 - beyond, x0), (x1, x1 + beyond) })
+            {
+                Object.DestroyImmediate(Box("Grama além", new Vector3((from + to) / 2, -0.2f, 0), new Vector3(to - from, 0.4f, 6f), Grass).GetComponent<Collider>());
+                Object.DestroyImmediate(Box("Terra além", new Vector3((from + to) / 2, -5.2f, 0), new Vector3(to - from, 9.6f, 6f), Earth).GetComponent<Collider>());
+            }
         }
 
         static void Block(string name, float x0, float x1, float y0, float y1, Material material, bool grassTop = false)
@@ -337,6 +351,19 @@ namespace Inkventors.EditorTools
             go.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
             go.transform.localScale = Vector3.one * height;
             go.isStatic = true;
+        }
+
+        /// <summary>Sky, far ground, hills, mountains and clouds in the level's theme, built when it starts.</summary>
+        static void AddBackdrop(Backdrop.Theme theme, float x0, float x1, int seed)
+        {
+            var backdrop = new GameObject("Fundo").AddComponent<Backdrop>();
+            backdrop.transform.SetParent(level, false);
+            backdrop.theme = theme;
+            backdrop.minX = x0;
+            backdrop.maxX = x1;
+            backdrop.seed = seed;
+            backdrop.skyShader = Shader.Find("Inkventors/SkyGradient");
+            backdrop.flatShader = Shader.Find("Inkventors/FlatLit");
         }
 
         /// <summary>Trees, rocks and mushrooms behind the play area.</summary>

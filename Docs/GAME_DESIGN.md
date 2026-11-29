@@ -55,6 +55,20 @@ delas, não do objeto em si, então uma propriedade nova vale para todos os obje
 
 Cada fase termina ao pegar a estrela. Uma tela de fases mostra as concluídas.
 
+## Cenário de fundo
+Montado em código quando a fase começa (`Backdrop`), no mesmo estilo low-poly dos objetos e sem
+gastar créditos: céu em degradê, chão até o horizonte, uma faixa de árvores, três camadas de morros
+e montanhas cada vez mais longe e nuvens passando. A câmera em perspectiva dá o efeito de
+profundidade (as camadas de trás andam mais devagar) e a neblina na cor do horizonte faz o que está
+longe sumir no céu. As paredes das pontas da fase são invisíveis e o chão continua além delas.
+
+| Tema | Céu e cores | Enfeites | Fases |
+|---|---|---|---|
+| Campo | azul claro, morros verdes | árvores redondas | 1, 2, Laboratório |
+| Entardecer | laranja e lilás, sol quente | pinheiros esparsos | 3 |
+| Montanhas | azul, picos com neve | pinheiros | 4 |
+| Floresta | verde azulado | muitos pinheiros | 5, 6 |
+
 ## Primeira leva de palavras (onda 1)
 **Já existem:** dinossauro, árvore, gota d'água.
 

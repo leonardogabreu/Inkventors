@@ -30,6 +30,10 @@ Material:
     m_Ints: []
     m_Floats:
     - _AmbientBoost: 1
+    - _Cull: 2
+    - _DstBlend: 0
+    - _SrcBlend: 1
+    - _ZTest: 4
     m_Colors:
     - _BaseColor: {r: 0.55, g: 0.66, b: 0.42, a: 1}
   m_BuildTextureStacks: []

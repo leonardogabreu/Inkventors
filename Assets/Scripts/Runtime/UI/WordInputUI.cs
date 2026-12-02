@@ -15,6 +15,8 @@ namespace Inkventors.UI
         public ObjectSpawner spawner;
         public PlayerController player;
         public float feedbackSeconds = 2.5f;
+        [Tooltip("How long spelling hints stay up.")]
+        public float hintSeconds = 5f;
 
         TextField field;
         Label feedback;
@@ -54,6 +56,15 @@ namespace Inkventors.UI
             feedback.style.unityFontStyleAndWeight = FontStyle.Bold;
             feedback.style.color = new Color(0.15f, 0.17f, 0.2f);
             feedback.style.marginBottom = 10;
+            feedback.style.unityTextAlign = TextAnchor.MiddleCenter;
+            // A light card, so the colored letters of spelling hints read over any ground.
+            feedback.style.backgroundColor = new Color(1f, 1f, 1f, 0.9f);
+            feedback.style.paddingLeft = 18;
+            feedback.style.paddingRight = 18;
+            feedback.style.paddingTop = 6;
+            feedback.style.paddingBottom = 6;
+            SetRadius(feedback, 10);
+            feedback.style.display = DisplayStyle.None;
             feedback.pickingMode = PickingMode.Ignore;
             bottom.Add(feedback);
 
@@ -107,18 +118,62 @@ namespace Inkventors.UI
         {
             if (string.IsNullOrWhiteSpace(text)) return;
 
+            var spelling = spawner != null && spawner.library != null ? spawner.library.Spelling : null;
             if (spawner != null && spawner.TrySpawn(text, out var definition))
             {
-                ShowFeedback($"{definition.displayName}!");
+                // Written without its accents: it still works, and the right spelling is shown.
+                string corrected = spelling?.Corrected(text);
+                if (corrected != null)
+                    ShowFeedback($"{definition.displayName}!\n<size=20>Se escreve {Highlight(text.Trim().ToLowerInvariant(), corrected)}</size>",
+                        hintSeconds);
+                else
+                    ShowFeedback($"{definition.displayName}!");
                 field.value = string.Empty;
                 field.Blur();
+                return;
             }
+
+            // Almost right: the player has to write it correctly to create it.
+            string suggestion = spelling?.Suggest(text);
+            if (suggestion != null)
+                ShowFeedback($"Quase! Você quis dizer {Highlight(text.Trim().ToLowerInvariant(), suggestion)}?", hintSeconds);
             else
-            {
                 ShowFeedback($"Ainda não sei criar \"{text.Trim()}\".");
-                field.SelectAll();
-            }
+            field.SelectAll();
         }
+
+        /// <summary>
+        /// <paramref name="right"/> in bold, with the letters that differ from <paramref name="typed"/>
+        /// colored (the whole word when the lengths differ).
+        /// </summary>
+        static string Highlight(string typed, string right)
+        {
+            var typedWords = typed.Split((char[])null, System.StringSplitOptions.RemoveEmptyEntries);
+            var rightWords = right.Split(' ');
+            var sb = new System.Text.StringBuilder("<b>");
+            // Lined up from the end, so a typed article ("o caxorro") is skipped.
+            int offset = typedWords.Length - rightWords.Length;
+            for (int w = 0; w < rightWords.Length; w++)
+            {
+                if (w > 0) sb.Append(' ');
+                string word = rightWords[w];
+                string mine = w + offset >= 0 && w + offset < typedWords.Length ? typedWords[w + offset] : "";
+                if (mine == word) { sb.Append(word); continue; }
+                if (mine.Length != word.Length)
+                {
+                    sb.Append(HintColor).Append(word).Append("</color>");
+                    continue;
+                }
+                for (int i = 0; i < word.Length; i++)
+                {
+                    if (word[i] == mine[i]) sb.Append(word[i]);
+                    else sb.Append(HintColor).Append(word[i]).Append("</color>");
+                }
+            }
+            return sb.Append("</b>").ToString();
+        }
+
+        const string HintColor = "<color=#D9480F>";
 
         void Update()
         {
@@ -135,6 +190,7 @@ namespace Inkventors.UI
             if (feedback != null && feedbackUntil > 0 && Time.time > feedbackUntil)
             {
                 feedback.text = string.Empty;
+                feedback.style.display = DisplayStyle.None;
                 feedbackUntil = 0;
             }
         }
@@ -152,10 +208,13 @@ namespace Inkventors.UI
             if (player != null) player.InputBlocked = value;
         }
 
-        public void ShowFeedback(string message)
+        public void ShowFeedback(string message) => ShowFeedback(message, feedbackSeconds);
+
+        public void ShowFeedback(string message, float seconds)
         {
             feedback.text = message;
-            feedbackUntil = Time.time + feedbackSeconds;
+            feedback.style.display = DisplayStyle.Flex;
+            feedbackUntil = Time.time + seconds;
         }
 
         static void SetRadius(VisualElement e, float r)

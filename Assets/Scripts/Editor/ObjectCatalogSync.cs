@@ -15,6 +15,7 @@ namespace Inkventors.EditorTools
         const string CatalogPath = "ArtSource/ObjectCatalog.json";
         public const string DefinitionsDir = "Assets/Data/Objects";
         public const string LibraryPath = "Assets/Data/ObjectLibrary.asset";
+        const string CommonWordsPath = "Assets/Data/PalavrasComuns.txt";
 
         [Serializable]
         class Catalog { public Entry[] objects; }
@@ -55,6 +56,7 @@ namespace Inkventors.EditorTools
                 AssetDatabase.CreateAsset(library, LibraryPath);
             }
             library.objects.Clear();
+            library.commonWords = AssetDatabase.LoadAssetAtPath<TextAsset>(CommonWordsPath);
 
             foreach (var entry in catalog.objects)
             {

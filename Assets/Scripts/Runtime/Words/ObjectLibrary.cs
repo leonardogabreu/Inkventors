@@ -9,7 +9,13 @@ namespace Inkventors.Words
     {
         public List<ObjectDefinition> objects = new List<ObjectDefinition>();
 
+        [Tooltip("Real words the game cannot create yet, one per line, so spelling help never \"corrects\" them.")]
+        public TextAsset commonWords;
+
         Dictionary<string, ObjectDefinition> index;
+        SpellingHelp spelling;
+
+        public SpellingHelp Spelling => spelling ??= new SpellingHelp(objects, commonWords != null ? commonWords.text : null);
 
         public ObjectDefinition Get(string id) => objects.Find(d => d != null && d.id == id);
 
@@ -25,6 +31,7 @@ namespace Inkventors.Words
 
         public void BuildIndex()
         {
+            spelling = null;
             index = new Dictionary<string, ObjectDefinition>();
             foreach (var def in objects)
             {
@@ -46,6 +53,10 @@ namespace Inkventors.Words
                 index[key] = def;
         }
 
-        void OnValidate() => index = null;
+        void OnValidate()
+        {
+            index = null;
+            spelling = null;
+        }
     }
 }

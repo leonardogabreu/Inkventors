@@ -23,6 +23,21 @@ avermelhado, com um X vermelho por cima, e não pode ser colocado ali. Objetos f
 árvore, fogueira) encostam sozinhos na superfície embaixo do cursor; a ponte fica onde for solta
 e pode se apoiar nas duas bordas de um vão.
 
+## Ajuda de ortografia
+A palavra precisa estar escrita certo para o objeto aparecer, mas o caderno ajuda:
+
+| O jogador escreve | O jogo responde |
+|---|---|
+| *caxorro*, *cadera*, *foguera* (quase certo) | "Quase! Você quis dizer **cachorro**?" e nada é criado; é preciso escrever de novo |
+| *passaro*, *baloes* (certo, sem acento) | o objeto aparece, com "Pássaro! Se escreve p**á**ssaro" |
+| *pato*, *bola* (palavra de verdade que o jogo ainda não tem) | "Ainda não sei criar "pato"." (nunca vira *gato* ou *bolo*) |
+
+A sugestão aceita até 1 erro em palavras de até 4 letras, 2 até 8 letras e 3 nas maiores (letra
+trocada, sobrando, faltando ou duas invertidas). Trocas que soam igual (ch/x, s/ss/z/ç, c/qu, g/j,
+r/rr, h mudo, l/u no fim da sílaba, e/i e o/u no fim) contam meio erro, e letras esquecidas ganham
+dos empates (*cadera* é cadeira, não cadela). As palavras de verdade que o jogo não cria ficam em
+`Assets/Data/PalavrasComuns.txt`.
+
 ## Mecânicas (propriedades dos objetos)
 Cada objeto do catálogo (`ArtSource/ObjectCatalog.json`) recebe propriedades. O comportamento vem
 delas, não do objeto em si, então uma propriedade nova vale para todos os objetos que a tiverem.

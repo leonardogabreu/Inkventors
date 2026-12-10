@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ffc50fa43d95fe19e19fef408d5d0d, type: 3}
+  m_Name: ima
+  m_EditorClassIdentifier: Inkventors.Runtime::Inkventors.Words.ObjectDefinition
+  id: ima
+  displayName: "\xCDm\xE3"
+  words:
+  - "\xEDm\xE3"
+  - "im\xE3"
+  - magneto
+  spawnable: 1
+  height: 0.5
+  length: 0
+  mass: 1
+  anchored: 0
+  yaw: 155
+  tags:
+  - carregavel
+  food: 
+  eats: 
+  prefab: {fileID: 6344938333221189135, guid: 01eb06663be6f31529497875b1eabad4, type: 3}

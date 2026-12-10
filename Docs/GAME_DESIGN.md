@@ -98,6 +98,25 @@ Todos usam propriedades que já existiam, então funcionam no Laboratório sem f
 
 **Personagens:** protagonista (com esqueleto e animações de parado, andar, correr e pular) e a fazendeira (NPC).
 
+## Terceira leva (onda 3)
+Escolhida para os pedidos por descrição: cores, sons, usos e categorias bem diferentes entre si.
+
+| Grupo | Objetos |
+|---|---|
+| Animais (10) | cavalo, vaca, galinha, porco, ovelha, pato, sapo, coelho, tartaruga, elefante |
+| Comidas (8) | cenoura, ovo, leite, melancia, uva, morango, pão, milho |
+| Objetos (10) | guarda-chuva, corda, pá, ímã, vassoura, regador, martelo, lanterna, bola, cobertor |
+| Cenário (6) | cerca, celeiro, poço, flores, arbusto, tronco |
+| Veículos (3) | carro, bicicleta, foguete |
+
+Comidas novas trazem tipos novos (`legume`, `grao`, `pao`, `ovo`, `leite`) e os animais comem o que faz
+sentido: coelho e cavalo vão atrás de cenoura, galinha, vaca e ovelha de milho, pato de pão, porco,
+tartaruga e elefante de fruta. Por enquanto os animais novos não têm esqueleto (andam deslizando) e os
+objetos só usam propriedades que já existiam; montar no cavalo, carro, bicicleta e foguete, a bola
+quicando, o guarda-chuva planando, o regador e o martelo vêm depois.
+
+**NPCs (3):** feirante, cozinheira e menino, com rig da Meshy e animações de parado, acenar e falar.
+
 ## Ondas seguintes (ideias)
 corda, lanterna, alavanca, pá, asas, paraquedas, ímã, ventilador, bateria, carrinho de mão, bicicleta,
 barco, prancha de surf, peixe, cavalo, fantasma, monstro, abelha, espada, escudo, arco e flecha, baú,

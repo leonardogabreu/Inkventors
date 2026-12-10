@@ -160,5 +160,171 @@
   "cadeira": {
     "image": "01a1cc86-cb3f-7797-855c-8ac83243deac",
     "model": "01a1cc9b-14e8-76f6-a09e-88985a138ea9"
+  },
+  "cavalo": {
+    "image": "01a25d4f-8c16-719e-9c2e-51115079370d",
+    "model": "01a25d5a-6603-714b-b8d1-ee20edf90e59"
+  },
+  "vaca": {
+    "image": "01a25d4f-99b4-76d8-90c9-d412d3eba05f",
+    "model": "01a25d5a-6b93-76be-a8b2-1bf96302c466"
+  },
+  "galinha": {
+    "image": "01a25d4f-a20c-7287-9f4e-48e3a3dc4608",
+    "model": "01a25d5a-7056-77b9-91f8-0987c8dcd981"
+  },
+  "porco": {
+    "image": "01a25d4f-ac8a-71d7-b03d-d643a471af64",
+    "model": "01a25d5a-752d-7635-bd1b-27a14d27ea41"
+  },
+  "ovelha": {
+    "image": "01a25d4f-b4d5-701d-a0cc-6e08cd6659db",
+    "model": "01a25d5a-7a2d-75a1-a775-14472b44623b"
+  },
+  "pato": {
+    "image": "01a25d4f-bce2-74aa-971b-3a29783483b4",
+    "model": "01a25d5a-7dfa-72e4-b210-747e47a5f248"
+  },
+  "sapo": {
+    "image": "01a25d4f-c583-70a8-9d7d-9dddc79bd4dd",
+    "model": "01a25d5a-8224-7387-a381-8df58f5f4523"
+  },
+  "coelho": {
+    "image": "01a25d4f-cf60-772c-9e37-0ae19d09e64f",
+    "model": "01a25d5a-85e6-7077-8f31-056624fe254e"
+  },
+  "tartaruga": {
+    "image": "01a25d4f-d737-752e-9837-9b31c2b6a195",
+    "model": "01a25d5a-8948-7280-87f2-dd87b3c69e7e"
+  },
+  "elefante": {
+    "image": "01a25d4f-e102-77fc-bf75-7051d07ea5ee",
+    "model": "01a25d5a-d931-764f-a543-660130702780"
+  },
+  "cenoura": {
+    "image": "01a25d50-c741-76a6-b1a7-a456463f98d6",
+    "model": "01a25d5b-3601-7029-9c44-41732799e256"
+  },
+  "ovo": {
+    "image": "01a25d50-d1bd-736e-bd63-ce16e3263ea4",
+    "model": "01a25d5b-39e7-75e0-a09b-dd9d8bb96678"
+  },
+  "leite": {
+    "image": "01a25d50-dc13-752e-9688-b956ffb37e66",
+    "model": "01a25d5b-3df7-72b9-9449-f112df6b5eac"
+  },
+  "melancia": {
+    "image": "01a25d5a-1d98-76bd-9aa5-115fde47548d",
+    "model": "01a25d5b-41f5-7141-9fd9-c852a321556d"
+  },
+  "uva": {
+    "image": "01a25d50-f6a2-76a4-80a2-7a22a9c5a297",
+    "model": "01a25d5b-46c5-72b4-bead-18d5a7069991"
+  },
+  "morango": {
+    "image": "01a25d51-0040-719c-9553-8c8ee3c0baa8",
+    "model": "01a25d5b-4b92-75ec-a69b-bba6f5dcaaef"
+  },
+  "pao": {
+    "image": "01a25d51-0c0d-73fd-8de5-cea5cc97ae4f",
+    "model": "01a25d5b-505d-74f0-9e89-bbb3df38a6e6"
+  },
+  "milho": {
+    "image": "01a25d51-181e-7122-86ce-b6ca5f6e61d3",
+    "model": "01a25d5b-55f5-763c-8cc3-08be697be63b"
+  },
+  "guarda_chuva": {
+    "image": "01a25d51-23c7-7740-ad71-c6e887a2052b",
+    "model": "01a25d5b-5b88-755b-839a-bd630e166b85"
+  },
+  "corda": {
+    "image": "01a25d51-2d09-754e-8358-2058c4dcdf68",
+    "model": "01a25d5c-5f85-72f6-884c-d27a5e52e32a"
+  },
+  "pa": {
+    "image": "01a25d52-2cad-74f2-b598-199ac853a8d8",
+    "model": "01a25d5c-634f-70e3-919d-e5306b87b79a"
+  },
+  "ima": {
+    "image": "01a25d52-37ec-72d6-9c11-e6b7b819db6e",
+    "model": "01a25d5c-672c-7137-999e-b17a3508c4d7"
+  },
+  "vassoura": {
+    "image": "01a25d52-41f6-72d2-ae06-37912f35cf5c",
+    "model": "01a25d5c-6b40-7486-bed2-2bf9b467c0d8"
+  },
+  "regador": {
+    "image": "01a25d52-4b41-703b-a46a-3e4dc294962c",
+    "model": "01a25d5c-6ff8-7219-b118-12f4882bf13a"
+  },
+  "martelo": {
+    "image": "01a25d52-55bd-7284-a131-6f48a369e271",
+    "model": "01a25d5c-73fa-7658-bb46-e473c402cee7"
+  },
+  "lanterna": {
+    "image": "01a25d52-5e84-72a9-ba6e-873136d96c90",
+    "model": "01a25d5c-7831-7790-a5e2-cfec78e8d7ac"
+  },
+  "bola": {
+    "image": "01a25d52-67d0-779c-ba77-04f5c250169a",
+    "model": "01a25d5c-7bb2-73cd-9ff0-f3c5d43bf1cf"
+  },
+  "cobertor": {
+    "image": "01a25d52-7215-77ea-987e-f582b6773577",
+    "model": "01a25d5c-7ffa-76f3-95ed-215ecdddd5d9"
+  },
+  "cerca": {
+    "image": "01a25d52-7c21-73c1-a985-4257374cdfdb",
+    "model": "01a25d5c-8426-71ac-8bab-e2173316c917"
+  },
+  "celeiro": {
+    "image": "01a25d52-86ab-7690-819b-2a96f5f664f4",
+    "model": "01a25d5d-60ea-75f0-a4c0-23c5ea59d1c0"
+  },
+  "poco": {
+    "image": "01a25d53-8d85-7041-b962-5ff23de741d8",
+    "model": "01a25d5d-6661-7543-a135-b4b1ebd68fa4"
+  },
+  "flores": {
+    "image": "01a25d53-97ed-7718-a046-efa02efa2a0a",
+    "model": "01a25d5d-6b31-71f2-aef9-0d8a0dc2d38d"
+  },
+  "arbusto": {
+    "image": "01a25d53-a0be-7024-bf8b-539a79b92e38",
+    "model": "01a25d5d-6eeb-722f-beff-dc911edfceab"
+  },
+  "tronco": {
+    "image": "01a25d53-aac8-7424-82ec-0ca3eba3aa37",
+    "model": "01a25d5d-72ef-7505-a192-98cf8c7faeba"
+  },
+  "carro": {
+    "image": "01a25d53-b448-7446-8779-0b06ac1fdc4c",
+    "model": "01a25d5d-77f5-7671-8c30-2b5350242762"
+  },
+  "bicicleta": {
+    "image": "01a25d53-bc30-773d-b960-3861dee1c676",
+    "model": "01a25d5d-7ba6-7305-a13b-75adb694d6b6"
+  },
+  "foguete": {
+    "image": "01a25d53-c8fa-7410-a8ad-b944ae9081e5",
+    "model": "01a25d5d-8196-70fc-8547-72cd54f5ab87"
+  },
+  "feirante": {
+    "image": "01a25d53-d8e4-7703-8995-6ad9c562aff7",
+    "model": "01a25d5d-855f-71aa-8ec9-e87019e8ad91",
+    "rig": "01a25d5e-b992-775c-969c-29247a95c445",
+    "animation": "01a25d5f-68f8-754f-8199-a7df2c65f8f1"
+  },
+  "cozinheira": {
+    "image": "01a25d53-ea5b-74b9-b885-d78254268173",
+    "model": "01a25d5d-8cbe-75dc-84fb-0ee69fe20500",
+    "rig": "01a25d5e-cc20-755f-ad6b-cf3480b64042",
+    "animation": "01a25d5f-6afc-7121-99e7-301f3edd2061"
+  },
+  "menino": {
+    "image": "01a25d53-f276-74b0-a67e-6c9fbf15cd1d",
+    "model": "01a25d5e-b060-720c-bf04-70508e584845",
+    "rig": "01a25d5f-98d8-74f1-9cb4-29bd0bac09e4",
+    "animation": "01a25d62-1bfc-7719-9509-e1b5049b1bc4"
   }
 }

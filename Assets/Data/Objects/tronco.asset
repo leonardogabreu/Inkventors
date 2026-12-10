@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ffc50fa43d95fe19e19fef408d5d0d, type: 3}
+  m_Name: tronco
+  m_EditorClassIdentifier: Inkventors.Runtime::Inkventors.Words.ObjectDefinition
+  id: tronco
+  displayName: Tronco
+  words:
+  - tronco
+  - tora
+  - lenha
+  spawnable: 1
+  height: 0.7
+  length: 0
+  mass: 80
+  anchored: 0
+  yaw: 155
+  tags:
+  - carregavel
+  - pesado
+  - inflamavel
+  food: 
+  eats: 
+  prefab: {fileID: 8180063337212926995, guid: dd662189b7af0a283b777f08b0c62cf2, type: 3}

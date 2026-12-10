@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ffc50fa43d95fe19e19fef408d5d0d, type: 3}
+  m_Name: leite
+  m_EditorClassIdentifier: Inkventors.Runtime::Inkventors.Words.ObjectDefinition
+  id: leite
+  displayName: Leite
+  words:
+  - leite
+  - garrafa de leite
+  - litro de leite
+  spawnable: 1
+  height: 0.55
+  length: 0
+  mass: 1
+  anchored: 0
+  yaw: 155
+  tags:
+  - carregavel
+  - comida
+  food: leite
+  eats: 
+  prefab: {fileID: 8546248285175342550, guid: 19420910ef42f14e3b72f3ad9664349f, type: 3}

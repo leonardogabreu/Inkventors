@@ -12,7 +12,6 @@ barata
 besouro
 bezerro
 bode
-boi
 borboleta
 burro
 cabra
@@ -20,17 +19,12 @@ camelo
 canguru
 caracol
 caranguejo
-cavalo
 cobra
-coelho
 coruja
 corvo
 cupim
-elefante
 foca
 formiga
-galinha
-galo
 ganso
 gafanhoto
 gaivota
@@ -40,7 +34,6 @@ gorila
 grilo
 hipopótamo
 jacaré
-jabuti
 javali
 joaninha
 lagarta
@@ -59,10 +52,8 @@ mosquito
 morcego
 mula
 onça
-ovelha
 panda
 papagaio
-pato
 pavão
 pernilongo
 periquito
@@ -71,27 +62,22 @@ piolho
 polvo
 pombo
 pomba
-porco
 pulga
 raposa
 rinoceronte
-sapo
 siri
 tamanduá
-tartaruga
 tatu
 tigre
 touro
 tubarão
 tucano
 urubu
-vaca
 veado
 zebra
 minhoca
 camarão
 ostra
-pônei
 filhote
 
 # Comidas e bebidas
@@ -114,7 +100,6 @@ café
 caju
 canjica
 cebola
-cenoura
 cereja
 chá
 chiclete
@@ -130,7 +115,6 @@ iogurte
 jabuticaba
 kiwi
 laranja
-leite
 limão
 linguiça
 maionese
@@ -141,13 +125,8 @@ manteiga
 maracujá
 massa
 mel
-melancia
 melão
-milho
-morango
-ovo
 pamonha
-pão
 pastel
 pera
 pêssego
@@ -166,9 +145,7 @@ sanduíche
 sopa
 suco
 tomate
-uva
 vinho
-água
 
 # Casa e objetos
 agulha
@@ -188,14 +165,12 @@ botão
 cabide
 caderno
 cadeado
-caixote
 cama
 caneca
 caneta
 cano
 copo
 colher
-cobertor
 cortina
 escova
 espelho
@@ -214,7 +189,6 @@ lápis
 lata
 lençol
 livro
-martelo
 moeda
 mochila
 panela
@@ -245,7 +219,6 @@ toalha
 travesseiro
 vaso
 vela
-vassoura
 xícara
 chinelo
 camisa
@@ -259,15 +232,12 @@ vestido
 saia
 luva
 cinto
-corda
 fio
 funil
 balão de festa
 bexiga
-bola
 boneca
 brinquedo
-carrinho
 pipa
 pião
 dado
@@ -291,18 +261,13 @@ envelope
 presente
 pacote
 caixa de som
-lanterna
-ímã
-pá
 enxada
 serrote
 serra
 alicate
 parafuso
 rodo
-regador
 mangueira
-guarda-chuva
 cesta
 cesto
 saco
@@ -321,7 +286,6 @@ mala
 cofre
 
 # Natureza e lugares
-água
 areia
 arco-íris
 barro
@@ -333,7 +297,6 @@ céu
 chão
 chuva
 estrada
-flor
 floresta
 folha
 fonte
@@ -357,17 +320,14 @@ onda
 pedrinha
 planta
 poça
-poço
 praia
 raio
 raiz
 rio
-rocha
 semente
 sol
 sombra
 terra
-tronco
 vento
 vulcão
 mundo
@@ -378,16 +338,12 @@ cometa
 # Veículos e construções
 avião
 barco
-bicicleta
 caminhão
 canoa
-carro
 carroça
-foguete
 helicóptero
 moto
 navio
-nave
 ônibus
 patinete
 skate
@@ -396,8 +352,6 @@ trator
 trem
 casa
 castelo
-celeiro
-cerca
 escola
 igreja
 loja
@@ -444,7 +398,6 @@ boca
 braço
 mão
 barriga
-osso
 pele
 pelo
 unha
@@ -468,8 +421,6 @@ ato
 bico
 bolo de festa
 cão de guarda
-cama elástica
-coxa
 dama
 fato
 fica
@@ -477,12 +428,10 @@ gado
 gola
 jato
 logo
-mico
 mito
 nata
 nota
 pano
-pata
 pena
 peso
 pino
@@ -498,9 +447,7 @@ teto
 uso
 zelo
 jogo
-fogo
 foto
-dino
 rima
 rica
 tocar
@@ -532,7 +479,6 @@ pomba
 trompa
 carne de sol
 carta
-carro
 cara
 cada
 caixa d'água
@@ -543,12 +489,10 @@ feixe
 queixo
 beijo
 desejo
-balde
 banda
 bando
 saldo
 caldo
-tonel
 anel
 pastel
 barra
@@ -557,10 +501,6 @@ barriga
 bicho
 bichinho
 pássaro preto
-pato
-patinho
-gatinho
-ratinho
 ratoeira
 pedro
 mato
@@ -569,8 +509,6 @@ trato
 sapato
 rato do mato
 macaco hidráulico
-maca
-vaca
 faca
 maço
 laço
@@ -589,31 +527,24 @@ bandeira
 caveira
 geladeira
 cadeia
-machado
 malhado
 manchado
 chapado
-tocha
-rocha
 bolacha
 borracha
 mochila
-trampolim
 pudim
 jardim
 cogumelos
-martelo
 camelo
 cabelo
 novelo
 amarelo
-ponte
 pente
 dente
 fonte
 monte
 frente
-balão
 botão
 feijão
 leão
@@ -627,30 +558,19 @@ pião
 pilão
 estrela cadente
 bigode
-bigorna
 corneta
 chave de fenda
-nave espacial
-ave
-ovo
 neve
 árvore de natal
 arvoredo
-sorvete
-foguete
 tapete
 sabonete
 capacete
 canivete
 chiclete
-mesinha
 cozinha
-galinha
 vizinha
-sardinha
 farinha
-presunto
 assunto
-camundongo
 cachorro-quente
 cachecol

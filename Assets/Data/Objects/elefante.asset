@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ffc50fa43d95fe19e19fef408d5d0d, type: 3}
+  m_Name: elefante
+  m_EditorClassIdentifier: Inkventors.Runtime::Inkventors.Words.ObjectDefinition
+  id: elefante
+  displayName: Elefante
+  words:
+  - elefante
+  - elefanta
+  - elefantinho
+  spawnable: 1
+  height: 3
+  length: 0
+  mass: 4000
+  anchored: 0
+  yaw: 155
+  tags:
+  - animal
+  - pesado
+  food: 
+  eats: fruta
+  prefab: {fileID: 4383318451315634550, guid: 1c946e283e21ec5f5a3dff0fe2676803, type: 3}

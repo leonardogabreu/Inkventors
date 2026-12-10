@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ffc50fa43d95fe19e19fef408d5d0d, type: 3}
+  m_Name: arbusto
+  m_EditorClassIdentifier: Inkventors.Runtime::Inkventors.Words.ObjectDefinition
+  id: arbusto
+  displayName: Arbusto
+  words:
+  - arbusto
+  - moita
+  spawnable: 1
+  height: 1.2
+  length: 0
+  mass: 20
+  anchored: 1
+  yaw: 155
+  tags:
+  - inflamavel
+  food: 
+  eats: 
+  prefab: {fileID: 316379408588486866, guid: 84fd5424a74b319c6bfac740dab7ab19, type: 3}

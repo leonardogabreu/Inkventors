@@ -23,6 +23,9 @@ namespace Inkventors.EditorTools
         {
             Build("protagonista", 1.75f, PlayerController);
             Build("fazendeira", 1.65f, NpcController);
+            Build("feirante", 1.75f, NpcController);
+            Build("cozinheira", 1.68f, NpcController);
+            Build("menino", 1.4f, NpcController);
             AssetDatabase.SaveAssets();
         }
 
